@@ -106,3 +106,30 @@ backups/
 # Testing
 # ==========================================
 coverage/
+
+# ==========================================
+# Private AI development instructions
+# ==========================================
+AGENTS.md
+CLAUDE.md
+PROJECT.md
+GEMINI.md
+
+# AI development tools
+.claude/
+.codex/
+.continue/
+.cursor/
+.agents/
+.mcp.json
+
+# Internal documentation
+**/docs/UI.md
+**/docs/code.md
+**/docs/development.md
+
+# Internal planning
+TODO.md
+NOTES.md
+PLANNING.md
+SCRATCHPAD.md
