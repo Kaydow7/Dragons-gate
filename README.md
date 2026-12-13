@@ -13,6 +13,7 @@ New to the game? The [Dragon’s Gate command manual](https://www.dragons-gate.c
 | Package | What it does | Download |
 | --- | --- | --- |
 | [Discord Presence](Discord/README.md) | Preview and customize the activity on your Discord profile. | [v2.0.0 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/Discord/dist/discord-presence.mpackage) |
+| [DGSell](dgsell/README.md) | Select items in your inventory or bags to appraise, sell, or haggle in batches. | [v0.18.2 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/dgsell/dist/DGSell.mpackage) |
 
 <details>
 <summary>Preview Discord Presence</summary>
@@ -27,11 +28,19 @@ New to the game? The [Dragon’s Gate command manual](https://www.dragons-gate.c
 
 1. Download the `.mpackage` file from the table above.
 2. Open your Dragon’s Gate profile in Mudlet. In **Package Manager**, choose **Install from file** and select the file you downloaded.
-3. For Discord Presence, type `.discord` in Mudlet. Choose **Custom**, enter your details, and select **Exploring** to try a preset. Review **Activity preview** before you click **Apply**.
+3. Open the package you installed using its command below.
+
+### DGSell
+
+Type `dgsell` to open your inventory. Each session starts in **dry-run** so you can review a batch before selling. Use `dgsell status` to check the mode and `dgsell stop` to cancel a run. See the [DGSell guide](dgsell/README.md) for no-sell rules and [local updates](dgsell/README.md#updates).
+
+### Discord Presence
+
+Type `.discord` in Mudlet. Choose **Custom**, enter your details, and select **Exploring** to try a preset. Review **Activity preview** before you click **Apply**.
 
 You can preview a draft without sharing it. To publish your activity, enable Discord integration in Mudlet and allow Lua to update the fields you want to share. See the [privacy notes](Discord/README.md#privacy) for details.
 
-### Help and updates
+#### Discord Presence help and updates
 
 | In Mudlet | What happens |
 | --- | --- |

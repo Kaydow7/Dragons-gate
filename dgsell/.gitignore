@@ -1,0 +1,8 @@
+# Local archives, previous prototypes and development exports
+/dist/releases/
+/tests/old/
+/tools/old/
+/package/
+/*.xml
+/DGSell-data/
+/DGSell-update/

@@ -1,0 +1,303 @@
+-- Minimal Mudlet stand-in for replaying game lines through a package script (texlua / Lua 5.3).
+unpack = unpack or table.unpack
+loadstring = loadstring or load
+
+Mock = { sent = {}, echoed = {}, timers = {}, nextTimerId = 0, handlers = {}, home = os.getenv("MOCK_HOME") or "/tmp/mockhome" }
+os.execute("mkdir -p " .. Mock.home)
+
+local function record(text) Mock.echoed[#Mock.echoed + 1] = tostring(text) end
+function echo(a, b) record(b or a) end
+function cecho(a, b) record(b or a) end
+function decho(a, b) record(b or a) end
+function hecho(a, b) record(b or a) end
+function debugc() end
+function display() end
+function getMudletHomeDir() return Mock.home end
+function getOS() return "mac" end
+function getPackages() return { "getDB" } end
+function getLineNumber() return 0 end
+function getColumnNumber() return 0 end
+function getLines() return { "" } end
+function getCurrentLine() return "" end
+function selectSection() return false end
+function deselect() end
+function moveCursor() return false end
+function resetFormat() end
+function setBold() end
+function setUnderline() end
+function setHexFgColor() end
+function setHexBgColor() end
+function gagLine() end
+function installPackage() end
+function uninstallPackage() end
+function raiseEvent(name, ...)
+  for _, handler in pairs(Mock.handlers[name] or {}) do handler(name, ...) end
+end
+function registerAnonymousEventHandler(name, fn)
+  Mock.handlers[name] = Mock.handlers[name] or {}
+  local id = #Mock.handlers[name] + 1 + 1000 * (#Mock.sent + 1)
+  Mock.handlers[name][id] = fn
+  return id
+end
+function killAnonymousEventHandler(id)
+  for _, list in pairs(Mock.handlers) do list[id] = nil end
+  return true
+end
+function tempTimer(seconds, fn)
+  Mock.nextTimerId = Mock.nextTimerId + 1
+  Mock.timers[Mock.nextTimerId] = { seconds = seconds, fn = fn }
+  return Mock.nextTimerId
+end
+function killTimer(id) Mock.timers[id] = nil; return true end
+function send(command)
+  Mock.sent[#Mock.sent + 1] = command
+  raiseEvent("sysDataSendRequest", command)
+  return true
+end
+function sendAll(...) for _, c in ipairs({ ... }) do send(c) end end
+gmcp = {}
+
+--- Fire every pending timer once (simulates time passing past all waits).
+function Mock.fireTimers()
+  local pending = Mock.timers
+  Mock.timers = {}
+  for _, timer in pairs(pending) do timer.fn() end
+end
+
+-- [PSEUDO] Tiny JSON for yajl.to_string / yajl.to_value
+local function encode(value, indent)
+  local kind = type(value)
+  if kind == "table" then
+    local isArray = #value > 0 or next(value) == nil
+    local parts = {}
+    if isArray and #value > 0 then
+      for _, item in ipairs(value) do parts[#parts + 1] = encode(item) end
+      return "[" .. table.concat(parts, ",") .. "]"
+    end
+    if next(value) == nil then return "{}" end
+    local keys = {}
+    for key in pairs(value) do keys[#keys + 1] = tostring(key) end
+    table.sort(keys)
+    for _, key in ipairs(keys) do
+      local item = value[key]
+      if item == nil then item = value[tonumber(key)] end
+      parts[#parts + 1] = string.format("%q", key) .. ":" .. encode(item)
+    end
+    return "{" .. table.concat(parts, ",") .. "}"
+  elseif kind == "string" then
+    return '"' .. value:gsub('[%c"\\]', function(c) return string.format("\\u%04x", c:byte()) end) .. '"'
+  elseif kind == "number" then
+    return tostring(value)
+  elseif kind == "boolean" then
+    return tostring(value)
+  end
+  return "null"
+end
+local function decode(text)
+  local position = 1
+  local function skip() position = text:find("[^%s]", position) or #text + 1 end
+  local parseValue
+  local function parseString()
+    local out = {}
+    position = position + 1
+    while true do
+      local c = text:sub(position, position)
+      if c == "" then error("unterminated string") end
+      if c == '"' then position = position + 1; break end
+      if c == "\\" then
+        local n = text:sub(position + 1, position + 1)
+        if n == "u" then
+          out[#out + 1] = utf8.char(tonumber(text:sub(position + 2, position + 5), 16))
+          position = position + 6
+        else
+          out[#out + 1] = ({ n = "\n", t = "\t", r = "\r", b = "\b", f = "\f" })[n] or n
+          position = position + 2
+        end
+      else
+        out[#out + 1] = c
+        position = position + 1
+      end
+    end
+    return table.concat(out)
+  end
+  parseValue = function()
+    skip()
+    local c = text:sub(position, position)
+    if c == "{" then
+      local result = {}
+      position = position + 1
+      skip()
+      if text:sub(position, position) == "}" then position = position + 1; return result end
+      while true do
+        skip()
+        if text:sub(position, position) ~= '"' then error("expected a key at " .. position) end
+        local key = parseString()
+        skip(); position = position + 1
+        result[key] = parseValue()
+        skip()
+        local d = text:sub(position, position); position = position + 1
+        if d == "}" then return result end
+        if d ~= "," then error("expected , or } at " .. position) end
+      end
+    elseif c == "[" then
+      local result = {}
+      position = position + 1
+      skip()
+      if text:sub(position, position) == "]" then position = position + 1; return result end
+      while true do
+        result[#result + 1] = parseValue()
+        skip()
+        local d = text:sub(position, position); position = position + 1
+        if d == "]" then return result end
+        if d ~= "," then error("expected , or ] at " .. position) end
+      end
+    elseif c == '"' then
+      return parseString()
+    elseif text:sub(position, position + 3) == "true" then position = position + 4; return true
+    elseif text:sub(position, position + 4) == "false" then position = position + 5; return false
+    elseif text:sub(position, position + 3) == "null" then position = position + 4; return nil
+    end
+    local number = text:match("^-?[%d%.eE+-]+", position)
+    if not number then error("unexpected text at " .. position) end
+    position = position + #number
+    return tonumber(number)
+  end
+  return parseValue()
+end
+yajl = { to_string = function(v) return encode(v) end, to_value = function(t) return decode(t) end }
+
+--- Load one script body (Lua source text) into the mock. Given src/manifest.lua, load every file it lists,
+--- in order, each as its own chunk (as Mudlet runs each script item), so a local never leaks between files.
+function Mock.loadScript(path)
+  if path:match("manifest%.lua$") then
+    local folder = path:match("^(.*)/[^/]*$") or "."
+    for _, relativePath in ipairs(dofile(path)) do Mock.loadScript(folder .. "/" .. relativePath) end
+    return
+  end
+  local handle = assert(io.open(path, "r"))
+  local source = handle:read("*a")
+  handle:close()
+  local chunk = assert(load(source, "@" .. path))
+  chunk()
+end
+
+--- Feed game output lines.
+function Mock.lines(block)
+  for rawLine in (block .. "\n"):gmatch("(.-)\n") do
+    if Mock.onLine then Mock.onLine(rawLine) end
+  end
+end
+
+--- Commands sent since the given index.
+function Mock.sentSince(index)
+  local out = {}
+  for at = index + 1, #Mock.sent do out[#out + 1] = Mock.sent[at] end
+  return out
+end
+
+function Mock.echoSince(index)
+  local out = {}
+  for at = index + 1, #Mock.echoed do out[#out + 1] = Mock.echoed[at] end
+  return table.concat(out)
+end
+
+-- [PSEUDO] Extra stand-ins used by DGSell
+Mock.triggers = {}
+Mock.nextTriggerId = 0
+function tempRegexTrigger(pattern, fn)
+  Mock.nextTriggerId = Mock.nextTriggerId + 1
+  Mock.triggers[Mock.nextTriggerId] = { pattern = pattern, fn = fn }
+  return Mock.nextTriggerId
+end
+function killTrigger(id) Mock.triggers[id] = nil; return true end
+function cechoLink() end
+function clearWindow() end
+-- [PSEUDO] Geyser widgets: each new() returns an object that records its name, visibility and label text
+Mock.widgets = {}
+local function widgetClass()
+  return { new = function(_, constraints)
+    local widget = { name = constraints and constraints.name or "widget", isShown = true, text = "", style = "" }
+    function widget.show(self) self.isShown = true end
+    function widget.hide(self) self.isShown = false end
+    function widget.move() end
+    function widget.resize() end
+    function widget.echo(self, text) self.text = text end
+    function widget.setStyleSheet(self, style) self.style = style end
+    Mock.widgets[widget.name] = widget
+    return widget
+  end }
+end
+Geyser = { UserWindow = widgetClass(), Label = widgetClass(), MiniConsole = widgetClass(), ScrollBox = widgetClass() }
+function printCmdLine(text) Mock.commandLine = text end
+function calcFontSize(size) return math.ceil(size * 0.6), math.ceil(size * 1.4) end
+lfs = {
+  attributes = function(path) local h = io.open(path .. "/.probe", "w"); if h then h:close(); os.remove(path .. "/.probe"); return {} end return nil end,
+  mkdir = function(path) os.execute("mkdir -p '" .. path .. "'"); return true end,
+}
+
+--- Run every catch-all temp trigger for one line (Mudlet's "line" global is set first).
+function Mock.fireLineTriggers(rawLine)
+  line = rawLine
+  local ids = {}
+  for id in pairs(Mock.triggers) do ids[#ids + 1] = id end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local trigger = Mock.triggers[id]
+    if trigger and trigger.pattern == "^" then trigger.fn() end
+  end
+end
+
+--- Fire timers due within <limit> seconds, shortest first, skipping any killed meanwhile.
+function Mock.advance(limit)
+  for _ = 1, 200 do
+    local bestId, bestSeconds = nil, nil
+    for id, timer in pairs(Mock.timers) do
+      if timer.seconds <= limit and (not bestSeconds or timer.seconds < bestSeconds or (timer.seconds == bestSeconds and id < bestId)) then
+        bestId, bestSeconds = id, timer.seconds
+      end
+    end
+    if not bestId then return end
+    local timer = Mock.timers[bestId]
+    Mock.timers[bestId] = nil
+    timer.fn()
+  end
+end
+
+function getFontSize() return 10 end
+function setFont(_, font) Mock.font = font; return true end
+function setFontSize(_, size) Mock.fontSize = size; return true end
+
+-- [PSEUDO] Gagging: count deleted lines and whether each send was echoed
+Mock.deleted = 0
+function deleteLine() Mock.deleted = Mock.deleted + 1 end
+Mock.echoFlags = {}
+local realSend = send
+function send(command, isShown)
+  Mock.echoFlags[#Mock.sent + 1] = isShown
+  return realSend(command)
+end
+
+-- [PSEUDO] 0.16.0 data files: read DGSell-data/<name> as text, as JSON, or as JSON lines
+function Mock.dataText(name)
+  local handle = io.open(Mock.home .. "/DGSell-data/" .. name)
+  if not handle then return "" end
+  local text = handle:read("*a")
+  handle:close()
+  return text
+end
+function Mock.data(name)
+  local text = Mock.dataText(name)
+  if text == "" then return {} end
+  return yajl.to_value(text)
+end
+function Mock.dataLines(name)
+  local rows = {}
+  for line in Mock.dataText(name):gmatch("[^\n]+") do rows[#rows + 1] = yajl.to_value(line) end
+  return rows
+end
+--- One item's record in keywords.json: { keywords = {...}, turnedDown = {...}, learned = {...} } (empty when none).
+function Mock.keywordRecord(name)
+  return ((Mock.data("keywords.json").items or {})[name]) or {}
+end
+--- "a, b" for a list (or "" for none), to compare in checks.
+function Mock.joined(list) return table.concat(list or {}, ", ") end
