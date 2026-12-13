@@ -1,0 +1,8 @@
+# Regenerated development exports. Publish only the current release files.
+/discord-presence.xml
+/dist/discord-presence.xml
+/dist/*-source.zip
+/dist/releases/
+*.tmp
+.DS_Store
+__pycache__/
