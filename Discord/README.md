@@ -14,6 +14,8 @@ Use a Mudlet build with Geyser TextEdit, ScrollBox and Discord support. Enable D
 
 ## Updates
 
+Version **2.0.0** tests the GitHub update process. It has the same features and commands as 1.3.0.
+
 New installations check the [public release folder](https://github.com/Kaydow7/Dragons-gate/tree/main/Discord/dist) on GitHub. If a newer version is available, finish your edits, stop Custom with `.discord off` and run `.discord update`. The editor only downloads the installer when you request an update. It compares the version, size and checksum before asking Mudlet to replace the installed package.
 
 Existing local update settings are preserved. With version 1.3.0 or later, type `.discord update from github` to switch to GitHub. To use a local folder instead, keep `discord-presence.mpackage` and `discord-presence-version.txt` together and enter `.discord update from <folder>` with the full folder path. The update source is saved separately in your profile.

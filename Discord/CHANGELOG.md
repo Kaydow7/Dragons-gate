@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+Version-only update to test the GitHub upgrade from 1.3.0. Features, settings and commands are unchanged.
+
 ## 1.3.0
 
 First public release of Discord Presence for Mudlet.

@@ -8,7 +8,7 @@ modules.init = (function(...)
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM
 local modules = ...
-modules.version = "1.3.0"
+modules.version = "2.0.0"
 modules.packageName = "discord-presence"
 modules.githubUrl = "https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/Discord/dist"
 -- [PSEUDO] END PROGRAM
