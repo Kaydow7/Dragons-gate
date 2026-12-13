@@ -32,7 +32,19 @@ New to the game? The [Dragon’s Gate command manual](https://www.dragons-gate.c
 
 ### DGSell
 
-Type `dgsell` to open your inventory. Each session starts in **dry-run** so you can review a batch before selling. Use `dgsell status` to check the mode and `dgsell stop` to cancel a run. See the [DGSell guide](dgsell/README.md) for no-sell rules and [local updates](dgsell/README.md#updates).
+Type `dgsell` to open your inventory. Select items from your inventory or bags to preview a sale, haggle, or check a shop’s offer. Each session starts in **dry-run**. Use `dgsell status` to check your version and mode, `dgsell help` for commands, and `dgsell stop` to cancel a run.
+
+#### Updating DGSell
+
+DGSell 0.18.2 checks a **local folder**. It does not download updates from GitHub automatically.
+
+1. Type `dgsell options` and look under **Updates** for your folder. The default is `DGSell-update` inside your Mudlet profile. A saved folder takes priority.
+2. Download [DGSell.mpackage](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/dgsell/dist/DGSell.mpackage) and [DGSell-version.txt](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/dgsell/dist/DGSell-version.txt) from the same release. Save both in that folder with their original names.
+3. Run `dgsell update check`. If it finds a newer version, finish any active run and type `dgsell update`. Confirm the installed version with `dgsell status`.
+
+If you keep a local copy of this repository, you can point DGSell directly at its `dgsell/dist` folder with `dgsell update from "<full path to the folder>"`. Keep that copy up to date. A GitHub URL won’t work as the folder path.
+
+[Player guide](dgsell/README.md) · [Release notes](dgsell/Changelog%20before%20live.md) · [Source code](dgsell/src/)
 
 ### Discord Presence
 
