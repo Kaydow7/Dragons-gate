@@ -2,7 +2,7 @@
 -- Title: test_dgsell_0170.lua
 -- Purpose: Replay test for DGSell 0.17.0: Normal / Condense copies, prices and totals, the best offer at another shop,
 --          weights remembered in keywords.json for items inside bags.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_0170.lua tests/mudlet_mock.lua src/manifest.lua
 --        Layout agreed on the design canvas (2026-12-08): "a long bronze dagger x3" with the count on the item.
 -- ================================================================

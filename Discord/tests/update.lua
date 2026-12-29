@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: update.lua
 -- Purpose: Exercise install.lua, the embedded script and the alias using a fake profile.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: No network, game commands or access to a real Mudlet profile.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the standalone Discord Presence package from Lua sources.
 
-Author: Kc and project contributors
+Author: Kaydow7
 Usage: python3 tools/build.py [--release] [--force]
 """
 from pathlib import Path
@@ -52,7 +52,7 @@ def build():
     <packageName>{name}</packageName>
     <title>{escape(title)}</title>
     <version>{version}</version>
-    <author>Kc and project contributors</author>
+    <author>Kaydow7</author>
     <description>{escape(description)}</description>
   </PackageInfo>
   <ScriptPackage>
@@ -147,7 +147,7 @@ def publish(stage, destination, previous):
 
 def release(package, targets):
     config = (f"mpackage = [[{name}]]\nversion = [[{version}]]\n"
-              f"title = [[{title}]]\nauthor = [[Kc and project contributors]]\n"
+              f"title = [[{title}]]\nauthor = [[Kaydow7]]\n"
               f"description = [[{description}]]\n")
     with TemporaryDirectory() as work:
         stage = Path(work)

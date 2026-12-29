@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: actions/runs.lua (DGSell)
 -- Purpose: Runs: selling, haggling, getting, dropping and appraising ticked items one at a time.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 2715-3491.
 -- ================================================================
@@ -90,6 +90,16 @@ end
 
 -- [PSEUDO] Defined below; sendStep can end an item the same way
 local afterUnsold
+
+--- Keep a shop's offer. A bag's offer is kept with what's inside (not during a sale: it's being emptied then).
+local function recordOffer(entry, offerText, isCheck)
+    if P.isContainerName(entry.name) and not entry.child then
+        local index = P.findCarried(entry.name, true, true)
+        local contents = (not isCheck and index) and P.bagContentNames(DGSell.state.items[index]) or nil
+        return P.recordBagAppraisal(entry.name, offerText, contents)
+    end
+    P.recordAppraisal(entry.name, offerText)
+end
 
 --- Ask you for an item's keyword. Anything waiting (a run, a look) pauses until you answer:
 --- "dgsell keyword <word>" calls onRetry after saving your word as the item's first keyword; [Skip] calls onSkip.
@@ -202,8 +212,8 @@ local function askOrGiveUp(run, entry, reason, giveUp)
     end
     if entry.keywordAsks > DGSell.config.maxKeywordAsks then return giveUp() end
     return P.askForKeyword(entry.name, reason,
-        function()
-            entry.candidates = P.keywordCandidates(entry.name)
+        function(word)
+            entry.candidates = P.withWordFirst(P.keywordCandidates(entry.name), word)
             entry.attempt, entry.checkCount = 1, 0
             entry.verifiedTarget, entry.isPlainCheck, entry.hadNumberedMiss = nil, false, false
             later(run, false)
@@ -443,7 +453,7 @@ function DGSell.resolveStep()
             local isOutOfChecks = entry.checkCount >= DGSell.config.maxChecks
             if outcome == "appraised" and P.isSameItem(detail, entry.name) then
                 if isPlain then P.learnFirstMatch(detail, token, "run") else P.confirmKeyword(entry.name, token, true, "run") end
-                P.recordAppraisal(entry.name, tostring(run.best.extra))
+                recordOffer(entry, tostring(run.best.extra), true)
                 if run.kind == "appraise" then
                     entry.isAppraised = true
                     return afterUnsold(run, entry, "offer: " .. tostring(run.best.extra))
@@ -501,13 +511,24 @@ function DGSell.resolveStep()
             entry.isSold = true
             learnToken()
             if outcome == "sold" then
-                P.recordSale(os.date("%Y-%m-%d %H:%M"), P.currentShop(), entry.name, tostring(run.best.extra or ""), run.kind, token)
+                local paidText = tostring(run.best.extra or "")
+                local offerSilver = run.kind == "haggle" and not P.isContainerName(entry.name)
+                    and DGSell.silverValue(P.offerHere(entry.name) or "") or nil
+                P.recordSale(os.date("%Y-%m-%d %H:%M"), P.currentShop(), entry.name, paidText, run.kind, token,
+                    { haggle = run.best.haggle, offerSilver = offerSilver })
+                local paidSilver = DGSell.silverValue(paidText)
+                if offerSilver and paidSilver then
+                    -- [PSEUDO] Haggled with a known offer: add both up for the summary
+                    run.haggleOffer = (run.haggleOffer or 0) + offerSilver
+                    run.hagglePaid = (run.hagglePaid or 0) + paidSilver
+                    run.haggleCount = (run.haggleCount or 0) + 1
+                end
             end
             setResult(entry, outcome)
             return nextEntry(run)
         elseif outcome == "appraised" then
             learnToken()
-            P.recordAppraisal(entry.name, tostring(run.best.extra))
+            recordOffer(entry, tostring(run.best.extra), false)
             entry.isAppraised = true
             return afterUnsold(run, entry, "offer: " .. tostring(run.best.extra))
         elseif outcome == "missing" and entry.attempt < math.min(#entry.candidates, DGSell.config.maxKeywordTries) then
@@ -519,8 +540,24 @@ function DGSell.resolveStep()
         elseif outcome == "refused" or outcome == "worthless" then
             P.recordRefusal(entry.name, detail)
             return afterUnsold(run, entry, P.currentShop() .. " " .. detail, true)
+        elseif outcome == "refusedKeep" then
+            -- [PSEUDO] Remembered as refused here; the item stays where it is now (out of its bag), unticked
+            P.recordRefusal(entry.name, detail)
+            local index = P.findCarried(entry.name, true)
+            if index then DGSell.state.items[index].isChecked = false end
+            if entry.child then entry.child.isGot, entry.child.isChecked = true, false end
+            setResult(entry, P.currentShop() .. " " .. detail .. "; left in your inventory")
+            return nextEntry(run)
         elseif outcome == "haggleFailed" then
             return afterUnsold(run, entry, "haggle failed; kept")
+        elseif outcome == "tooCheap" then
+            -- [PSEUDO] Under 2 gold: nothing sold. A bag's item goes back and is sold with the bag; others are offered after
+            P.noteTooCheap(entry.name)
+            if not entry.bagSale or entry.isBagItself then
+                run.tooCheap = run.tooCheap or {}
+                table.insert(run.tooCheap, entry.name)
+            end
+            return afterUnsold(run, entry, "under 2 gold to haggle", entry.bagSale ~= nil)
         elseif outcome == "equipped" then
             return afterUnsold(run, entry, "the game picked an equipped item")
         end
@@ -578,6 +615,33 @@ function DGSell.askConfirm(kind, containerName)
     DGSell.render()
 end
 
+--- Say which items were under 2 gold to haggle, with [Sell them] (ticks only those, then asks as [Sell] does).
+---@param names table item names
+function P.offerNormalSale(names)
+    DGSell.state.sellThem = names
+    local count = #names
+    cecho(string.format("<orange>[DGSell]<reset> %d item%s under 2 gold here, not haggled: ", count, count == 1 and "" or "s"))
+    cechoLink("<cyan>[Sell them]<reset>", function() DGSell.sellAtNormalPrice(names) end, "Sell them at the shop's normal price", true)
+    echo("\n")
+end
+
+--- Tick just these items (carried, or loose in a bag) and ask to sell them at the normal price.
+---@param names table item names
+function DGSell.sellAtNormalPrice(names)
+    if DGSell.state.run then return end
+    DGSell.state.sellThem = false
+    local wanted = {}
+    for _, name in ipairs(names) do wanted[P.comparableName(name)] = true end
+    DGSell.checkAll(false)
+    for _, item in ipairs(DGSell.state.items) do
+        if wanted[P.comparableName(item.name)] and P.isSellable(item) then item.isChecked = true end
+        for _, child in ipairs(item.contents or {}) do
+            if wanted[P.comparableName(child.name)] and P.isChildSellable(child) then child.isChecked = true end
+        end
+    end
+    DGSell.askConfirm("sell")
+end
+
 --- Build the queue and start: carried items bottom-up (numbers of waiting items stay valid), then bag items.
 function DGSell.startRun()
     local confirm = DGSell.state.confirm
@@ -621,7 +685,7 @@ function DGSell.startRun()
         end
     end
     DGSell.state.confirm = false
-    local queue = {}
+    local queue, skipped = {}, {}
     if confirm.kind == "get" then
         -- [PSEUDO] Take ticked items out of their bags, top of each bag first; nothing is sold
         for _, item in ipairs(DGSell.state.items) do
@@ -645,7 +709,10 @@ function DGSell.startRun()
         if item.isChecked and not isBagForSale and ((isPlainSale and P.isSellable(item)) or (not isPlainSale and P.isTickable(item))) then
             local candidates = P.keywordCandidates(item.name)
             item.result = #candidates == 0 and "no usable keyword" or nil
-            do
+            if confirm.kind == "haggle" and P.isUnderHaggleMinimum(item.name) then
+                item.result = "under 2 gold here; not haggled"
+                skipped[#skipped + 1] = item.name
+            else
                 queue[#queue + 1] = { name = item.name, candidates = candidates, attempt = 1, step = "sell" }
             end
         end
@@ -656,7 +723,10 @@ function DGSell.startRun()
             if child.isChecked and ((isPlainSale and P.isChildSellable(child)) or (not isPlainSale and P.isChildActionable(child))) then
                 local candidates = P.keywordCandidates(child.name)
                 child.result = #candidates == 0 and "no usable keyword" or nil
-                do
+                if confirm.kind == "haggle" and P.isUnderHaggleMinimum(child.name) then
+                    child.result = "under 2 gold here; not haggled"
+                    skipped[#skipped + 1] = child.name
+                else
                     queue[#queue + 1] = { name = child.name, from = item.name, child = child, childIndex = childIndex,
                         candidates = candidates, attempt = 1, step = "get" }
                 end
@@ -699,9 +769,15 @@ function DGSell.startRun()
     end
     if #queue == 0 then
         DGSell.state.message = confirm.kind == "get" and "Nothing to take out." or "Nothing to sell."
+        if #skipped > 0 then
+            DGSell.state.message = string.format("Nothing haggled: %d under 2 gold here.", #skipped)
+            P.offerNormalSale(skipped)
+        end
         return DGSell.render()
     end
+    DGSell.state.sellThem = false
     DGSell.state.run = {
+        tooCheap = #skipped > 0 and skipped or nil,
         kind = confirm.kind, queue = queue, position = 1, doneCount = 0, extraCarried = 0, prompt = nil,
         isWaiting = false, best = nil, delaySeconds = nil, timeoutId = false, settleId = false, nextId = false,
     }
@@ -745,7 +821,14 @@ function DGSell.finishRun()
         appraise = string.format("Done: %d of %d appraised (saved in DGSell-data/appraisals.jsonl).", appraisedCount, #run.queue),
     }
     DGSell.state.message = summaries[run.kind] or string.format("Done: %d of %d handled, %d sold.", run.doneCount, #run.queue, soldCount)
+    if run.haggleCount then
+        local change = run.haggleOffer > 0 and math.floor((run.hagglePaid - run.haggleOffer) * 100 / run.haggleOffer + 0.5) or 0
+        DGSell.state.message = DGSell.state.message .. string.format(" Haggling paid %s for %d item%s this shop offered %s for (%s%d%%).",
+            P.formatSilver(run.hagglePaid), run.haggleCount, run.haggleCount == 1 and "" or "s",
+            P.formatSilver(run.haggleOffer), change >= 0 and "+" or "", change)
+    end
     P.say(DGSell.state.message)
+    if run.tooCheap then P.offerNormalSale(run.tooCheap) end
     DGSell.render()
     if DGSell.config.isLive and DGSell.config.isRefreshAfterRun then
         -- [PSEUDO] Re-read quietly so the window keeps showing the result line

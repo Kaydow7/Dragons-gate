@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: mainWindow.lua
 -- Purpose: Arrange the Discord Presence editor and collect draft text.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Expanded controls share the same draft in either column layout.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

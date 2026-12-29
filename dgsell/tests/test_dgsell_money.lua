@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: test_dgsell_money.lua
 -- Purpose: Replay test for DGSell 0.15.1: money from one character isn't shown for the next.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_money.lua tests/mudlet_mock.lua src/manifest.lua
 --        Sample inventories cover the same items, first with money, then without.
 -- ================================================================

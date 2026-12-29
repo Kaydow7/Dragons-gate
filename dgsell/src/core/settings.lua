@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: core/settings.lua (DGSell)
 -- Purpose: settings.json, loading every data file, and the one-time .txt to JSON conversion.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 1152-1320.
 -- ================================================================
@@ -11,7 +11,8 @@ local P = DGSell._p
 
 -- [PSEUDO] settings.json switches: name in the file -> where the value lives
 local settingSwitches = { bags = "isBagSellAllowed", gag = "isGagOn", debug = "isDebug", debugEcho = "isDebugEcho",
-    debugFile = "isDebugFile", quiet = "isQuiet", sort = "isSorted", learnGets = "isLearnGets" }
+    debugFile = "isDebugFile", quiet = "isQuiet", sort = "isSorted", learnGets = "isLearnGets",
+    lookPickups = "isLookPickups", appraiseBags = "isAppraiseBags" }
 
 --- Put one setting from the file in place (on/off switches, delay, font size, update folder).
 local function applySetting(key, value)
@@ -32,7 +33,8 @@ end
 local function loadSettings()
     -- [PSEUDO] Defaults for the switches saved below (a saved value replaces them)
     DGSell.config.isBagSellAllowed, DGSell.state.isGagOn, DGSell.state.isSorted = true, true, true
-    DGSell.state.isLearnGets, DGSell.state.condense = true, "off"
+    DGSell.state.isLearnGets, DGSell.state.condense, DGSell.state.isLookPickups = true, "off", true
+    DGSell.state.isAppraiseBags = true
     DGSell.state.isDebug, DGSell.state.isDebugEcho, DGSell.state.isDebugFile, DGSell.state.isQuiet = false, true, false, false
     for key, value in pairs(P.readJson("settings.json") or {}) do applySetting(key, value) end
 end
@@ -172,9 +174,21 @@ function P.loadData()
         P.saveNoSell()
     end
     DGSell.state.noSell, DGSell.state.refusals = noSell, refusals
+    -- [PSEUDO] Things that open and close but hold nothing (first run: journal and book, from Kaydow7)
+    local notBags = {}
+    local notBagData = P.readJson("not-bags.json") or {}
+    for name, reason in pairs(type(notBagData.items) == "table" and notBagData.items or {}) do
+        notBags[P.comparableName(name)] = tostring(reason) ~= "" and tostring(reason) or "listed"
+    end
+    DGSell.state.notBags = notBags
+    if not P.fileExists(P.dataFolder() .. "/not-bags.json") then
+        notBags["journal"], notBags["book"] = "default: opens but holds nothing", "default: opens but holds nothing"
+        P.saveNotBags()
+    end
     P.loadCustom()
     loadSettings()
     P.loadAppraisals()
+    P.loadHaggleStats()
     P.loadKeywords()
 end
 -- [PSEUDO] END PROGRAM

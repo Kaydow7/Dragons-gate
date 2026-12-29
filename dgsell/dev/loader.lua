@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: dev/loader.lua (DGSell)
 -- Purpose: Run DGSell straight from the project's src/ folder in Mudlet, with no package installed.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Setup, once per profile: uninstall the DGSell package, then make a Mudlet Script item holding one line:
 --          Mac:     dofile([[/Users/example/Dragons-gate/dgsell/dev/loader.lua]])
 --          Windows: dofile([[C:/Users/example/Dragons-gate/dgsell/dev/loader.lua]])

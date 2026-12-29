@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: main.lua
 -- Purpose: Start one Discord Presence editor and release all owned resources.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Updates are announced on load. Only an explicit request installs one.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

@@ -210,7 +210,55 @@ function tempRegexTrigger(pattern, fn)
   return Mock.nextTriggerId
 end
 function killTrigger(id) Mock.triggers[id] = nil; return true end
-function cechoLink() end
+Mock.links = {}
+function cechoLink(a, b, c)
+  if type(b) == "string" then Mock.links[#Mock.links + 1] = { text = b, action = c }
+  else Mock.links[#Mock.links + 1] = { text = a, action = b } end
+end
+-- [PSEUDO] Aliases and packages (0.19.0): Mock.aliases[id] = { pattern, func }; Mock.packages = installed names
+Mock.aliases, Mock.packages = {}, {}
+local aliasCount = 0
+function tempAlias(pattern, func) aliasCount = aliasCount + 1; Mock.aliases[aliasCount] = { pattern = pattern, func = func }; return aliasCount end
+function killAlias(id) Mock.aliases[id] = nil; return true end
+function getPackages() return Mock.packages end
+--- Run the first alias whose pattern matches the typed text, like Mudlet would (matches[2] = first capture).
+--- Handles the few regex forms DGSell uses: \\s \\S \\. (?:a|b) and an optional "(?:\\s+\\S+)?".
+local function luaPatterns(regex)
+  local out = { regex }
+  local function expand(list, find, options)
+    local result = {}
+    for _, pattern in ipairs(list) do
+      local at = pattern:find(find, 1, true)
+      if at then
+        for _, option in ipairs(options) do result[#result + 1] = pattern:sub(1, at - 1) .. option .. pattern:sub(at + #find) end
+      else
+        result[#result + 1] = pattern
+      end
+    end
+    return result
+  end
+  out = expand(out, "(?:strip|search)", { "strip", "search" })
+  out = expand(out, "(?:\\s+\\S+)?", { "\\s+\\S+", "" })
+  for index, pattern in ipairs(out) do
+    pattern = pattern:gsub("%%", "%%%%"):gsub("%.", "%%."):gsub("\\%%%.", "%%."):gsub("\\s", "%%s"):gsub("\\S", "%%S")
+    out[index] = pattern
+  end
+  return out
+end
+function Mock.typeCommand(text)
+  for _, alias in pairs(Mock.aliases) do
+    for _, pattern in ipairs(luaPatterns(alias.pattern)) do
+      local captures = { text:match(pattern) }
+      if captures[1] ~= nil then
+        matches = { text }
+        if pattern:find("%(") then for i, c in ipairs(captures) do matches[i + 1] = c end end
+        alias.func()
+        return true
+      end
+    end
+  end
+  return false
+end
 function clearWindow() end
 -- [PSEUDO] Geyser widgets: each new() returns an object that records its name, visibility and label text
 Mock.widgets = {}

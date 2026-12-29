@@ -2,7 +2,7 @@
 -- Title: test_dgsell_0160.lua
 -- Purpose: Replay test for DGSell 0.16.0: JSON data files (converted once from .txt), safe saving, cleaner learning,
 --          nouns-only guessing, and the update folder in the profile.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_0160.lua tests/mudlet_mock.lua src/manifest.lua
 --        The sample data below represents the older text file formats.
 -- ================================================================

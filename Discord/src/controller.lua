@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: controller.lua
 -- Purpose: Coordinate drafts, live previews, explicit Apply and game updates.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Window visibility, Expanded and the applied Discord values are independent.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

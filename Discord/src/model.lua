@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: model.lua
 -- Purpose: Validate drafts and resolve Discord presence without side effects.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Lua 5.1; no Mudlet, network, filesystem or game command dependencies.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

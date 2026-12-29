@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: start.lua (DGSell)
 -- Purpose: Start-up: the line listener and event handlers, then load the data files.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 4383-4424.
 -- ================================================================
@@ -23,6 +23,10 @@ function DGSell.start()
             DGSell.keywords = nil
             if DGSell.sendHandler then killAnonymousEventHandler(DGSell.sendHandler) end
             DGSell.sendHandler = nil
+            for key, aliasId in pairs(DGSell.state.aliasIds or {}) do
+                killAlias(aliasId)
+                DGSell.state.aliasIds[key] = nil
+            end
             for key, triggerId in pairs(DGSell.state.triggerIds) do
                 killTrigger(triggerId)
                 DGSell.state.triggerIds[key] = nil
@@ -39,12 +43,16 @@ function DGSell.start()
         end
     end)
     if DGSell.sendHandler then killAnonymousEventHandler(DGSell.sendHandler) end
-    DGSell.sendHandler = registerAnonymousEventHandler("sysDataSendRequest", function(_, command) P.noteOwnGet(command) end)
+    DGSell.sendHandler = registerAnonymousEventHandler("sysDataSendRequest", function(_, command)
+        P.noteOwnGet(command)
+        P.noteOwnLook(command)
+    end)
     if DGSell.connectHandler then killAnonymousEventHandler(DGSell.connectHandler) end
     DGSell.connectHandler = registerAnonymousEventHandler("sysConnectionEvent", function()
         tempTimer(5, function() P.noticeUpdate(false) end)
     end)
     P.loadData()
+    P.registerContainerAliases()
     tempTimer(3, function() P.noticeUpdate(false) end)
 end
 

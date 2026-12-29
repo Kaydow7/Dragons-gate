@@ -4,7 +4,7 @@
 --          them one at a time. Items taken out of a bag that don't sell are put back. [Get] takes ticked
 --          items (nested bags and coins too) out of a bag without selling. [Drop] drops ticked items.
 --          [Appraise] asks the shop's offer and records it per shop in DGSell-data/appraisals.txt.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Mudlet 4.11+ (UserWindow, function links), Lua 5.1.
 --        Starts in DRY-RUN every session: it only shows what it would send until "dgsell live on".
 --        Standalone: DGSell keeps its own keyword list (DGSell-data/keywords.txt) and sales log (sales.txt).
@@ -66,6 +66,7 @@
 --        line ticks every copy. Prices: offer each, "x N = total" for copies, a total for the ticked items and one for
 --        everything sellable here, and "(best 52sp at <shop>)" when another shop pays more. keywords.json keeps one
 --        item's weight from each inventory, shown for the same item inside a bag. "Condense all" is shown, greyed.
+--        0.19.0: the code is split into src/ by topic (this file is core/init.lua); shared helpers live in P.
 --        0.18.2: 0.18.0 again (0.18.1's single settings screen is withdrawn), with grey buttons in <dim_grey>:
 --        cecho takes colour names only and printed the RGB code as text.
 --        0.18.0: a menu bar on every screen: [Settings] opens [Options] and [Lists and keywords] (each its own page of
@@ -81,7 +82,7 @@ DGSell = DGSell or {}
 -- [PSEUDO] Helpers shared between the source files (fresh on every load, like locals were)
 DGSell._p = {}
 local P = DGSell._p
-DGSell.version = "0.18.2"
+DGSell.version = "0.19.0"
 DGSell.packageName = "DGSell"
 DGSell.windowName = "DGSellWindow"
 DGSell.fontName = "Bitstream Vera Sans Mono"
@@ -123,7 +124,9 @@ local defaultState = {
     isInventoryStale = false, inventoryReadAt = false,
     isGagOn = true, isGagNextInventory = false, isDebug = false, isDebugEcho = true, isDebugFile = false, isQuiet = false,
     money = false, lastCaptureAt = 0, pendingConfirm = false, isSorted = true,
-    unlock = false, unlockAsk = false, isLearnGets = true, options = false, condense = "off",
+    unlock = false, unlockAsk = false, isLearnGets = true, isLookPickups = true, openAll = false, options = false, condense = "off",
+    bagAppraisals = {}, bagOwn = {}, derivedPrices = {}, haggleStats = {}, knownShops = {}, bagAppraise = false,
+    bagAppraiseQueue = {}, isAppraiseBags = true, sellThem = false, notBags = {},
 }
 for key, value in pairs(defaultState) do
     if DGSell.state[key] == nil then DGSell.state[key] = value end
@@ -135,7 +138,10 @@ P.inventoryTrustSeconds = 60
 P.priority = {
     wrongItem = 9, stop = 8, full = 7, sold = 6, removed = 6, placed = 6, dropped = 6, appraised = 6,
     refused = 5, worthless = 5, equipped = 4, notInside = 3, closed = 3, missing = 2, haggleFailed = 1,
+    tooCheap = 5, refusedKeep = 5,
 }
+-- [PSEUDO] Shops haggle only over items worth this much (silver): 2 gold
+P.haggleMinimum = 200
 
 --- Print a DGSell message in the main window (never sent to the game).
 ---@param message string

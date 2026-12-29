@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: init.lua
 -- Purpose: Provide the release identity to the editor, installer and build.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: The package ID must match the original XML installation.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

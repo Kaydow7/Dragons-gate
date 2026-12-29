@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: test_dgsell_pickup.lua
 -- Purpose: Replay test for DGSell 0.14.0: your own "get" commands teach keywords; the two-line top bar.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_pickup.lua tests/mudlet_mock.lua src/manifest.lua
 --        Game lines from Kaydow7's log (2026-12-07): "get 2 mouse" / "get mouse" -> "You pick up a dead grey mouse."
 --        and "get dagger from chest" -> "You remove the short carbide dagger from your open handmade steelwood chest."
@@ -51,7 +51,7 @@ check("short carbide dagger answers to 'carbide'", keywordsOf("short carbide dag
 print("-- things not learned")
 youType("get all")
 Mock.lines("You pick up a rusty iron key.")
-check("'get all' teaches nothing", keywordFile():find("rusty iron key", 1, true) == nil)
+check("'get all' teaches nothing", (Mock.keywordRecord("rusty iron key") or {}).keywords == nil, keywordFile())
 youType("get coins")
 Mock.lines("You pick up 23 silver coins.")
 check("coins aren't added", keywordFile():find("silver coins", 1, true) == nil)
@@ -68,7 +68,7 @@ Mock.advance(20)
 youType("get key")
 Mock.advance(20)
 Mock.lines("You pick up a rusty iron key.")
-check("a get with no reply for 15+ seconds is forgotten", keywordFile():find("rusty iron key", 1, true) == nil)
+check("a get with no reply for 15+ seconds is forgotten", (Mock.keywordRecord("rusty iron key") or {}).keywords == nil, keywordFile())
 
 print("-- the top bar")
 local links = {}

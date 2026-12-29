@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: commands.lua (DGSell)
 -- Purpose: The dgsell command: help text and every sub-command.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 4138-4382.
 -- ================================================================
@@ -18,6 +18,10 @@ dgsell                     open the sell window (click a bag's [+] to see inside
 dgsell refresh             send 'inventory' and re-read the list
 dgsell live on|off         live selling (off = dry-run, the default every session)
 dgsell stop                stop a run (kill switch)
+dgsell open all  (or .open)  open every closed bag you carry; locked ones get [Unlock] (.stopopen stops)
+dgsell getall <bag>  (or .getall <bag>)  take everything out of a bag, except your no-sell items (dry-run as [Get])
+dgsell coins  (or .getcoin)  take the coins out of every bag (opens closed ones; .stopgetcoin stops)
+.strip <target>  (or .search)  strip a body, then pick up each thing found (.stopsearch stops)
 dgsell yes|no              answer a question the run is asking (e.g. "no room ... sell it anyway?")
 dgsell keyword <word>      when DGSell asks for an item's keyword: try <word> (also: dgsell kw <word>)
 dgsell skip                when DGSell asks for a keyword: give up on that item
@@ -25,6 +29,9 @@ dgsell nosell              list your no-sell items
 dgsell nosell add <kw>     never sell any item that answers to <kw> (e.g. dgsell nosell add backpack)
 dgsell nosell add <kw> = <name>   never sell just this item; <kw> is saved as its keyword
 dgsell nosell remove <n>   take entry <n> off the no-sell list
+dgsell notbag              things that open and close but aren't bags (never opened or looked in)
+dgsell notbag add <word>   e.g. dgsell notbag add journal (any item with that word); a full name covers one item
+dgsell notbag remove <n>   take entry <n> off the not-a-bag list
 dgsell refused             what each shop has refused
 dgsell refused remove <n>  forget refusal <n>
 dgsell reload              re-read the files in DGSell-data
@@ -108,6 +115,8 @@ end
 function DGSell.handleCommand(inputText)
     local text = string.lower(P.trim(inputText))
     local verb, rest = string.match(text, "^(%S*)%s*(.-)$")
+    -- [PSEUDO] "dgsell open all" opens every closed bag (0.19.0); plain "dgsell open" still opens the window
+    if verb == "open" and rest == "all" then return DGSell.openAll() end
     if verb == "" or verb == "open" then
         P.ensureWindow()
         DGSell.window:show()
@@ -154,10 +163,37 @@ function DGSell.handleCommand(inputText)
         DGSell.skipKeyword()
     elseif verb == "yes" or verb == "no" then
         DGSell.answerPrompt(verb == "yes")
+    elseif verb == "getall" then
+        DGSell.getAllWord(rest)
+    elseif verb == "coins" then
+        DGSell.getCoins()
     elseif verb == "stop" then
+        DGSell.stopOpenAll("stopped by you")
+        DGSell.stopContainerJob("by you")
         DGSell.stop("Stopped by you.")
+
     elseif verb == "nosell" or verb == "refused" then
         handleLists(verb, rest)
+    elseif verb == "notbag" then
+        local action, argument = string.match(rest, "^(%S*)%s*(.-)$")
+        local rows = P.notBagRows()
+        if action == "add" and P.trim(argument) ~= "" then
+            local entry = string.gsub(string.gsub(P.comparableName(P.trim(argument)), "^open ", ""), "^closed ", "")
+            DGSell.state.notBags[entry] = "added by you"
+            P.saveNotBags()
+            P.say("Not a bag: " .. entry .. " (never opened, looked in or appraised as a bag)")
+        elseif action == "remove" and tonumber(argument) and rows[tonumber(argument)] then
+            local row = rows[tonumber(argument)]
+            DGSell.state.notBags[row.key] = nil
+            P.saveNotBags()
+            P.say("Removed from not-a-bag: " .. row.key)
+        elseif action == "" then
+            if #rows == 0 then P.say("The not-a-bag list is empty.") end
+            for index, row in ipairs(rows) do P.say(string.format("%d. %s  (%s)", index, row.key, row.reason)) end
+        else
+            return P.say("Usage: dgsell notbag | dgsell notbag add <word or full name> | dgsell notbag remove <n>")
+        end
+        DGSell.render()
     elseif verb == "reload" then
         P.loadData()
         P.say("Reloaded DGSell-data (keywords, lists, settings).")

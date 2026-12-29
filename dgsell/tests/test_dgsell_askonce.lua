@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: test_dgsell_askonce.lua
 -- Purpose: Replay test: a keyword you give with "dgsell keyword" is used for every look-alike in the same run.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_askonce.lua tests/mudlet_mock.lua src/manifest.lua
 --        From Kaydow7's log (2026-12-06): two short carbide daggers in a chest, every guess turned down earlier.
 --        DGSell asked for the keyword, sold the first dagger with it, then asked again for the second.

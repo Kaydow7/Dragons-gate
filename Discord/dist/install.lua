@@ -3,7 +3,7 @@ modules.init = (function(...)
 -- ================================================================
 -- Title: init.lua
 -- Purpose: Provide the release identity to the editor, installer and build.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: The package ID must match the original XML installation.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM
@@ -18,7 +18,7 @@ modules.update = (function(...)
 -- ================================================================
 -- Title: update.lua
 -- Purpose: Check GitHub or a local release pair and replace this package on request.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: The recovery installer uses local files only.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM
@@ -367,7 +367,7 @@ modules.install = (function(...)
 -- ================================================================
 -- Title: install.lua
 -- Purpose: Recover older XML installations even when .discord is missing.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Run with dofile using an absolute path to the generated installer.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

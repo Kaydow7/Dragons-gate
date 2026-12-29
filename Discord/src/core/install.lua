@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: install.lua
 -- Purpose: Recover older XML installations even when .discord is missing.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Run with dofile using an absolute path to the generated installer.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

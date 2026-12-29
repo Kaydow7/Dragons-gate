@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: game/inventory.lua (DGSell)
 -- Purpose: Reading the inventory, game order, and learning from what a plain keyword picked.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 1430-1551.
 -- ================================================================
@@ -30,6 +30,11 @@ function P.commitCapture(totalLbs)
     if capture.timerId then killTimer(capture.timerId) end
     DGSell.state.capture = false
     P.rememberWeights(capture)
+    local seen = {}
+    for _, list in ipairs({ capture.items or {}, capture.equipped or {} }) do
+        for _, item in ipairs(list) do seen[#seen + 1] = item.name end
+    end
+    P.noteItemsSeen(seen)
     local run = DGSell.state.run
     -- [PSEUDO] During a run only the listing the run asked for is used (positions point into it)
     if run and not (P.runStep(run) == "inventory" and run.isWaiting) then return end
@@ -73,6 +78,10 @@ function P.commitCapture(totalLbs)
     else
         DGSell.state.message = string.format("Read %d carried and %d equipped items.", #capture.items, #capture.equipped)
     end
+    -- [PSEUDO] Container jobs waiting for fresh names: Open all, a bag you picked up
+    P.afterInventoryForContainers()
+    P.afterInventoryForPickup()
+    P.afterInventoryForJob()
     DGSell.render()
 end
 

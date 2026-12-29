@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE MudletPackage>
+<MudletPackage version="1.001">
+    <ScriptPackage>
+        <ScriptGroup isActive="yes" isFolder="yes">
+            <name>DGateWizardPanel</name>
+            <packageName></packageName>
+            <script></script>
+            <eventHandlerList />
+            <Script isActive="yes" isFolder="no">
+                <name>DGateWizardPanel core</name>
+                <packageName></packageName>
+                <script>@@src:DGateWizardPanel.lua@@</script>
+                <eventHandlerList />
+            </Script>
+            <Script isActive="yes" isFolder="no">
+                <name>DGateWizardPanel options</name>
+                <packageName></packageName>
+                <script>@@src:DGateWizardPanelOptions.lua@@</script>
+                <eventHandlerList />
+            </Script>
+        </ScriptGroup>
+    </ScriptPackage>
+    <AliasPackage>
+        <AliasGroup isActive="yes" isFolder="yes">
+            <name>dgInterface</name>
+            <script></script>
+            <command></command>
+            <packageName></packageName>
+            <regex></regex>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface help</name>
+                <script>DGateWizardPanel.command("help")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface(?:\s+help)?\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface options</name>
+                <script>DGateWizardPanel.openOptions()</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+options\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface float</name>
+                <script>DGateWizardPanel.command("float " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+float\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface size</name>
+                <script>DGateWizardPanel.setSize(matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+size(?:\s+(classic|[1-5]))?\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface top</name>
+                <script>DGateWizardPanel.command("top")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+top\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface bottom</name>
+                <script>DGateWizardPanel.command("bottom")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+bottom\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface show</name>
+                <script>DGateWizardPanel.command("show")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+show\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface hide</name>
+                <script>DGateWizardPanel.command("hide")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+hide\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface compass</name>
+                <script>DGateWizardPanel.command("compass " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+compass\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface rtcheck</name>
+                <script>DGateWizardPanel.command("rtcheck " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+rtcheck\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface dryrun</name>
+                <script>DGateWizardPanel.command("dryrun " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+dryrun\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface numbers</name>
+                <script>DGateWizardPanel.command("numbers " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+numbers\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface religion</name>
+                <script>DGateWizardPanel.command("religion")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+religion\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface autoreligion</name>
+                <script>DGateWizardPanel.command("autoreligion " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+autoreligion\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface posture</name>
+                <script>DGateWizardPanel.command("posture " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+posture\s+(stand|sit|kneel|lie|dead|clear)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface set weapon or shield</name>
+                <script>DGateWizardPanel.setEquipmentName(matches[2], matches[3])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+set\s+(weapon|shield)(?:\s+(.+?))?\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface weapon</name>
+                <script>DGateWizardPanel.command("weapon " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+weapon\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface shield</name>
+                <script>DGateWizardPanel.command("shield " .. matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+shield\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface version</name>
+                <script>DGateWizardPanel.command("version")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+version\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface update</name>
+                <script>DGateWizardPanel.command("update")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+update\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface path</name>
+                <script>DGateWizardPanel.setUpdatePath(matches[2])</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+path(?:\s+(.+?))?\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface pause debug</name>
+                <script>DGateWizardPanel.command("pausedebug " .. string.lower(matches[2]))</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+pause\s+debug\s+(on|off)\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface test</name>
+                <script>DGateWizardPanel.command("test")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+test\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface preview</name>
+                <script>DGateWizardPanel.command("preview")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+preview\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface refresh</name>
+                <script>DGateWizardPanel.command("refresh")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+refresh\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface remove</name>
+                <script>DGateWizardPanel.command("remove")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+remove\s*$</regex>
+            </Alias>
+            <Alias isActive="yes" isFolder="no">
+                <name>dgInterface unknown command</name>
+                <script>DGateWizardPanel.command("?")</script>
+                <command></command>
+                <packageName></packageName>
+                <regex>(?i)^dgInterface\s+(?!\s*(?:help|options|top|bottom|show|hide|religion|test|preview|refresh|remove|version|update)\s*$)(?!\s*(?:float|compass|dryrun|rtcheck|numbers|autoreligion|weapon|shield)\s+(?:on|off)\s*$)(?!\s*size(?:\s+(?:classic|[1-5]))?\s*$)(?!\s*path(?:\s+.*)?$)(?!\s*set\s+(?:weapon|shield)(?:\s+.*)?$)(?!\s*pause\s+debug\s+(?:on|off)\s*$)(?!\s*posture\s+(?:stand|sit|kneel|lie|dead|clear)\s*$)(.+)$</regex>
+            </Alias>
+        </AliasGroup>
+    </AliasPackage>
+</MudletPackage>

@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: actions/unlock.lua (DGSell)
 -- Purpose: Unlocking a locked bag at a shop (shop unlock <bag>).
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 1916-2022.
 -- ================================================================
@@ -10,11 +10,12 @@
 local P = DGSell._p
 
 -- ----------------------------------------------------------------
--- [PSEUDO] Unlocking a locked bag at a shop: "shop unlock <bag>" (costs silver, so it asks first)
+-- [PSEUDO] Unlocking a locked bag at a shop: "shop unlock <bag>", then open and look inside. No question first
+-- [PSEUDO] (Kaydow7, 2026-12-19); it still won't send with no silver or gold, or in dry-run.
 -- ----------------------------------------------------------------
 
 --- Stop waiting for the locksmith; note is shown under the bag (or as the message).
-local function endUnlock(note)
+local function endUnlock(note, isUnlocked)
     local unlock = DGSell.state.unlock
     if not unlock then return end
     if unlock.timerId then killTimer(unlock.timerId) end
@@ -23,9 +24,11 @@ local function endUnlock(note)
     if index and note then DGSell.state.items[index].note2 = note end
     if not index and note then DGSell.state.message = unlock.name .. ": " .. note end
     DGSell.render()
+    -- [PSEUDO] Open all waits on the unlock: when it didn't work, let it go on to the next bag
+    if not isUnlocked and DGSell.state.openAll then P.afterLook() end
 end
 
---- Ask before unlocking: [Yes] [No] at the top of the window.
+--- [Unlock]: unlock at once (no [Yes]/[No]), then open and look inside.
 ---@param index number a locked carried bag
 function DGSell.askUnlock(index)
     local item = DGSell.state.items[index]
@@ -36,10 +39,10 @@ function DGSell.askUnlock(index)
     end
     DGSell.state.confirm = false
     DGSell.state.unlockAsk = { name = item.name }
-    DGSell.render()
+    DGSell.unlock()
 end
 
---- [Yes]: send "shop unlock <bag>" (live mode only) and wait for the locksmith.
+--- Send "shop unlock <bag>" for DGSell.state.unlockAsk (live mode only) and wait for the locksmith.
 function DGSell.unlock()
     local ask = DGSell.state.unlockAsk
     DGSell.state.unlockAsk = false
@@ -48,6 +51,16 @@ function DGSell.unlock()
     local target = index and P.containerTargetFor(index)
     if not target then
         DGSell.state.message = ask.name .. ": not in your inventory list, or no keyword for it."
+        return DGSell.render()
+    end
+    -- [PSEUDO] The locksmith wants silver: with none (per the last inventory), say so and send nothing
+    local money = DGSell.state.money
+    if not DGSell.state.inventoryReadAt then
+        DGSell.state.message = "DGSell doesn't know how much money you have yet: [Refresh], then try again."
+        return DGSell.render()
+    end
+    if not money or ((tonumber(money.silver) or 0) == 0 and (tonumber(money.gold) or 0) == 0) then
+        DGSell.state.message = "You have no silver or gold, so the locksmith can't be paid. Nothing was sent."
         return DGSell.render()
     end
     -- [PSEUDO] It spends silver: dry-run only says what it would send
@@ -78,11 +91,16 @@ function P.onUnlockLine(text)
     local name = unlock.name
     local index = P.findCarried(name, false, true)
     if index then DGSell.state.items[index].isLocked = false end
-    endUnlock("unlocked for " .. cost)
+    endUnlock("unlocked for " .. cost, true)
     -- [PSEUDO] Then open and look inside, as you asked for in the first place
     tempTimer(DGSell.config.gapSeconds, function()
         local nowIndex = P.findCarried(name, false, true)
-        if nowIndex and not DGSell.state.run and not DGSell.state.look then DGSell.lookInside(nowIndex, true) end
+        if nowIndex and not DGSell.state.run and not DGSell.state.look then
+            DGSell.lookInside(nowIndex, true)
+            if DGSell.state.look then DGSell.state.look.isNoAppraise = true end
+        end
+        -- [PSEUDO] No look started (no keyword, say): Open all goes on to the next bag
+        if not DGSell.state.look and DGSell.state.openAll then P.afterLook() end
     end)
     return true
 end

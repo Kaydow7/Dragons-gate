@@ -2,7 +2,7 @@
 # ================================================================
 # Title: tests/run.sh (DGSell)
 # Purpose: Run every replay test against the source files (src/manifest.lua) or one given script.
-# Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+# Author: Kaydow7
 # Notes: Usage: tests/run.sh [path-to-manifest-or-script]. Needs texlua (or a Lua 5.3+ named in LUA).
 #        Each test gets an empty data folder (MOCK_HOME), so tests never share saved files.
 # ================================================================

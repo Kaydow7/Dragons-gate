@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: core/update.lua (DGSell)
 -- Purpose: Updates: compare DGSell-version.txt in the update folder and reinstall from it.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 1321-1402.
 -- ================================================================

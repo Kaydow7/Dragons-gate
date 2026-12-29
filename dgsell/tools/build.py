@@ -2,7 +2,7 @@
 # ================================================================
 # Title: tools/build.py (DGSell)
 # Purpose: Check the source files, and on --release build the Mudlet package from them.
-# Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+# Author: Kaydow7
 # Notes: Usage:  python3 tools/build.py            check only (nothing is written)
 #                python3 tools/build.py --release  write dist/DGSell.mpackage and dist/DGSell-version.txt
 #                python3 tools/build.py --release --force   rebuild a version that was already released

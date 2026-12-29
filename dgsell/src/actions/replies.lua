@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: actions/replies.lua (DGSell)
 -- Purpose: Recognising the game's replies to sell, haggle, get, put, drop and appraise.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 2598-2714.
 -- ================================================================
@@ -29,7 +29,12 @@ end
 ---@return string|nil extra
 function DGSell.classifyReply(text)
     local paid, soldName = string.match(text, "[Tt]he merchant hands you%s+([%d%a%+ ]-)%s+for%s+(.-)%.%s*$")
-    if soldName then return "sold", soldName, paid end
+    if soldName then
+        -- [PSEUDO] A haggle pays through the same line, after "After a(n) (un)successful bargaining session,"
+        local haggle = (string.find(text, "unsuccessful bargaining", 1, true) and "failed")
+            or (string.find(text, "successful bargaining", 1, true) and "won") or nil
+        return "sold", soldName, paid, haggle
+    end
     local appraisedName, offer = string.match(text, "^The merchant examines your (.-) and makes an initial offer of (.-)%.%s*$")
     if appraisedName then return "appraised", appraisedName, offer end
     local droppedName = string.match(text, "^You drop (.-)%.%s*$")
@@ -40,6 +45,8 @@ function DGSell.classifyReply(text)
     if placed then return "placed", placed, intoContainer end
     if string.find(text, "^Sorry, not interested%.%s+We don't buy that kind of thing used%.") then return "refused", "won't buy it" end
     if string.find(text, "^That's not worth anything to me%.") then return "worthless", "says it's worthless" end
+    -- [PSEUDO] Kaydow7's log, 2026-12-28: this shop doesn't take this kind of item at all. Move on; don't put it back
+    if string.find(text, "^Sorry, we don't buy or repair that type of item%.") then return "refusedKeep", "doesn't buy that type of item" end
     if string.find(text, "You need to unready that item so I can look at it", 1, true) then return "equipped", text end
     if string.find(text, "^I don't see any \"[^\"]+\" in there!") then return "notInside", text end
     if string.find(text, "^It's closed!") then return "closed", text end
@@ -48,6 +55,8 @@ function DGSell.classifyReply(text)
     end
     if string.find(text, "^I don't see what you are referring to%.") then return "missing", text end
     if string.find(text, "^After an unsuccessful bargaining session,") then return "haggleFailed", text end
+    -- [PSEUDO] Haggling needs an item worth 2 gold; under that the shop says this and sells nothing
+    if string.find(text, "^That's not worth enough to make up for my time haggling%.") then return "tooCheap", text end
     local delay = string.match(text, "%[(%d+) sec%.? delay%]")
     if delay then return "delay", delay end
     if matchesCustom("stop", text) then return "stop", text end
@@ -58,7 +67,7 @@ function DGSell.classifyReply(text)
 end
 
 --- Record a reply for the current step; resolve shortly after so lines arriving together combine.
-function DGSell.noteReply(kind, detail, extra)
+function DGSell.noteReply(kind, detail, extra, haggle)
     local run = DGSell.state.run
     if not run or not run.isWaiting then return end
     if kind == "delay" then
@@ -72,7 +81,7 @@ function DGSell.noteReply(kind, detail, extra)
     end
     P.debugLog("reply: " .. kind .. (detail and (" (" .. tostring(detail) .. ")") or ""))
     if not run.best or P.priority[kind] > P.priority[run.best.kind] then
-        run.best = { kind = kind, detail = detail, extra = extra }
+        run.best = { kind = kind, detail = detail, extra = extra, haggle = haggle }
     end
     if not run.settleId then
         run.settleId = tempTimer(DGSell.config.settleSeconds, function() DGSell.resolveStep() end)
@@ -115,14 +124,17 @@ function DGSell.onLine(rawLine)
         DGSell.state.carrying = { tonumber(carried), tonumber(carryMax) }
         return
     end
+    if string.find(text, "merchant", 1, true) then P.noteShopLine(text) end
+    if DGSell.state.bagAppraise and P.onBagAppraiseLine(text) then return end
     if DGSell.state.unlock and P.onUnlockLine(text) then return end
     if DGSell.state.look and P.onLookLine(text) then return end
     if not DGSell.state.run then P.learnFromOwnGet(text) end
+    if not DGSell.state.run then P.onContainerLine(text) end
     if not DGSell.state.run and P.onBagLine(text) then return end
     local run = DGSell.state.run
     if run and run.isWaiting and P.runStep(run) ~= "inventory" then
-        local kind, detail, extra = DGSell.classifyReply(text)
-        if kind then DGSell.noteReply(kind, detail, extra) end
+        local kind, detail, extra, haggle = DGSell.classifyReply(text)
+        if kind then DGSell.noteReply(kind, detail, extra, haggle) end
     end
 end
 -- [PSEUDO] END PROGRAM

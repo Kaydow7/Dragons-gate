@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: game/names.lua (DGSell)
 -- Purpose: Item name helpers: comparable names, articles, containers.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 340-402.
 -- ================================================================
@@ -58,10 +58,46 @@ function P.startsAWord(itemName, token)
     return false
 end
 
---- Containers show as "open ..." or "closed ..." in the inventory.
+-- [PSEUDO] Words that name a container. A container's keyword is always this word, the last of its name
+-- [PSEUDO] (Kaydow7, 2026-12-29: "all containers should have the same keyword ... box"). Inside a bag the game
+-- [PSEUDO] lists a bag without "open"/"closed", so this goes by the word, not the prefix.
+P.containerNouns = {
+    bag = true, sack = true, pouch = true, purse = true, satchel = true, sachet = true, backpack = true,
+    knapsack = true, rucksack = true, pack = true, ["carry-all"] = true, beltpouch = true, box = true, crate = true,
+    case = true, casket = true, chest = true, trunk = true, strongbox = true, footlocker = true, coffer = true,
+    toolbox = true, tacklebox = true, basket = true,
+}
+
+--- The container word that ends an item's name ("box" for "polished gold box"), or nil.
+---@param itemName string
+---@return string|nil noun
+function P.containerNoun(itemName)
+    local lastWord = string.match(P.comparableName(itemName), "([^%s]+)$")
+    if lastWord and P.containerNouns[lastWord] then return lastWord end
+    return nil
+end
+
+--- The not-a-bag entry that covers an item ("journal" covers "open thick leather bound journal"), or nil.
+--- Entries are a word (any whole word of the name, without open/closed) or a full name. Things like journals and
+--- books open and close but hold nothing, so DGSell never opens, looks in or appraises them as bags.
+---@param itemName string
+---@return string|nil entry
+function P.notBagEntry(itemName)
+    local notBags = DGSell.state.notBags
+    if not notBags or next(notBags) == nil then return nil end
+    local text = string.gsub(string.gsub(P.comparableName(itemName), "^open ", ""), "^closed ", "")
+    if notBags[text] then return text end
+    for word in string.gmatch(text, "[^%s]+") do
+        if notBags[word] then return word end
+    end
+    return nil
+end
+
+--- Containers show as "open ..." or "closed ..." in the inventory (unless the not-a-bag list says otherwise).
 function P.isContainerName(itemName)
     local text = P.comparableName(itemName)
-    return string.find(text, "^open ") ~= nil or string.find(text, "^closed ") ~= nil
+    if string.find(text, "^open ") == nil and string.find(text, "^closed ") == nil then return false end
+    return P.notBagEntry(itemName) == nil
 end
 
 function P.isClosedName(itemName)

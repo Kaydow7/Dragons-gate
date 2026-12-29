@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: test_dgsell_sort.lua
 -- Purpose: Replay test for DGSell sorting (0.13.0; backpack first and grey no-sell bags 0.13.2): bags first, then A-Z, drawn only.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_sort.lua tests/mudlet_mock.lua src/manifest.lua
 --        Checks that sorting changes the drawing order only: every row keeps the same "would send" target
 --        ("2 dagger", "2 sack"), and clicking a row still ticks the item it shows.

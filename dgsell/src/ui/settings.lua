@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: ui/settings.lua (DGSell)
 -- Purpose: The settings screen: Geyser panels, menu bar, no-sell add form.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 3577-4137.
 -- ================================================================
@@ -19,7 +19,9 @@ local optionFields = {
     { key = "isBagSellAllowed", owner = "config" }, { key = "gapSeconds", owner = "config" },
     { key = "isSorted", owner = "state" }, { key = "fontSize", owner = "state" }, { key = "condense", owner = "state" },
     { key = "isGagOn", owner = "state" }, { key = "isQuiet", owner = "state" },
-    { key = "isLearnGets", owner = "state" }, { key = "isDebug", owner = "state" },
+    { key = "isLearnGets", owner = "state" }, { key = "isLookPickups", owner = "state" },
+    { key = "isAppraiseBags", owner = "state" },
+    { key = "isDebug", owner = "state" },
     { key = "isDebugEcho", owner = "state" }, { key = "isDebugFile", owner = "state" },
 }
 -- [PSEUDO] Panels: id and title. "menu" is the bar along the top (no border box, no title).
@@ -146,6 +148,10 @@ local function optionContent()
     end
     local bagsOn, bagsOff = optionSwitch("isBagSellAllowed")
     content.selling[#content.selling + 1] = { bagsOn, bagsOff, "  Bags can be ticked and sold" }
+    local pickupOn, pickupOff = optionSwitch("isLookPickups")
+    content.selling[#content.selling + 1] = { pickupOn, pickupOff, "  Open and look in bags you pick up <gray>(hidden)<reset>" }
+    local appraiseOn, appraiseOff = optionSwitch("isAppraiseBags")
+    content.selling[#content.selling + 1] = { appraiseOn, appraiseOff, "  Appraise a bag after looking in it at a shop <gray>(hidden)<reset>" }
     content.selling[#content.selling + 1] = {
         { "<white>[-]<reset>", function() DGSell.stepOption("gapSeconds", -0.1) end, "Shorter pause" },
         { "<white>[+]<reset>", function() DGSell.stepOption("gapSeconds", 0.1) end, "Longer pause" },
@@ -186,6 +192,9 @@ local function optionContent()
           { options.isAddOpen and "<black:white>[Add]<reset>" or "<white>[Add]<reset>", function() DGSell.openNoSellAdd() end,
             "A keyword, then the item's full name if you want only that item" },
           string.format("  No-sell list <gray>(%d entries)<reset>", countEntries(state.noSell)) },
+        { { "<white>[View]<reset>", function() DGSell.handleCommand("notbag") end, "List it in the main window" },
+          string.format("        Not-a-bag list <gray>(%d: open and close but hold nothing)<reset>",
+            countEntries(state.notBags)) },
         { { "<white>[View]<reset>", function() DGSell.handleCommand("refused") end, "List them in the main window" },
           string.format("        Shop refusals <gray>(%d)<reset>", refusalCount) },
         { { "<white>[View]<reset>", function() DGSell.handleCommand("offers") end, "List them in the main window" },

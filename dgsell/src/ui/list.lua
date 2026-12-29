@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: ui/list.lua (DGSell)
 -- Purpose: The checklist window: rows, sorting, condensed copies, prices, top bar and menu bar.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 2023-2597.
 -- ================================================================
@@ -145,6 +145,32 @@ end
 --- "x2 sold 6sp, x1 won't buy": the results of a group's copies, counted, in the order they first appear.
 ---@param results table result texts
 ---@return string text (empty when there are none)
+--- " here 2gp+76sp  can haggle " for a bag: its worth at this shop (exact when appraised with these contents,
+--- "~" when estimated, "?" when nothing inside is priced), with the 2-gold mark. Goes inside a <gray> run.
+local function bagWorthTag(worth)
+    if not worth then return "" end
+    local isAllUnknown = worth.count and worth.count > 0 and worth.unpriced == worth.count and worth.isGuess
+    if isAllUnknown then return " here <white>?<gray>" end
+    local text = string.format(" here %s<white>%s<gray>", worth.isExact and "" or "~", P.formatSilver(worth.silver))
+    local mark = P.haggleMark(worth.silver, worth.isExact or worth.unpriced == 0)
+    return mark ~= "" and (text .. mark .. "<gray>") or text
+end
+
+--- The line under a bag that says where its worth came from.
+local function bagWorthDetail(worth)
+    local when = worth.date == os.date("%Y-%m-%d") and "today" or (worth.date ~= "" and worth.date or "before")
+    if worth.isUnlooked then return string.format("appraised %s (not looked inside)", when) end
+    local items = string.format("%d item%s", worth.count, worth.count == 1 and "" or "s")
+    local priced = worth.unpriced == 0 and ", all priced" or string.format(", %d unpriced", worth.unpriced)
+    if worth.count == 0 then items, priced = "nothing inside", "" end
+    if worth.isExact then
+        local bag = worth.isGuess and "bag ?" or ("bag " .. P.formatSilver(worth.bagSilver))
+        return string.format("appraised %s: %s + %s%s", when, bag, items, priced)
+    end
+    local bag = worth.isGuess and string.format("bag %s (guess)", P.formatSilver(worth.bagSilver)) or ("bag " .. P.formatSilver(worth.bagSilver))
+    return string.format("estimate: %s + %s%s", bag, items, priced)
+end
+
 local function resultSummary(results)
     if #results == 0 then return "" end
     local counts, order = {}, {}
@@ -322,6 +348,21 @@ function DGSell.render()
     end
     cecho(window, " ")
     renderSizeMenu(window)
+    -- [PSEUDO] Bags line (0.19.0): open every closed bag; [Stop] while it runs
+    cecho(window, "\n<gray>Bags:<reset> ")
+    if state.openAll then
+        cecho(window, "<black:white>[Open all]<reset> ")
+        link("<red>[Stop]<reset>", function() DGSell.stopOpenAll("stopped by you") end, "Stop after this bag")
+    else
+        link("<cyan>[Open all]<reset>", function() DGSell.openAll() end, "Open every closed bag you carry (never pays to unlock)")
+    end
+    cecho(window, " ")
+    if state.containerJob then
+        cecho(window, "<black:white>[" .. (state.containerJob.kind == "coins" and "Get coins" or "Strip") .. "]<reset> ")
+        link("<red>[Stop]<reset>", function() DGSell.stopContainerJob("by you") end, "Stop after this step")
+    else
+        link("<cyan>[Get coins]<reset>", function() DGSell.getCoins() end, "Take the coins out of every bag you carry")
+    end
     cecho(window, "\n<gray>" .. P.plain(P.currentShop()) .. "<reset>\n")
     local count, gettable = P.checkedCount(), P.getCount(nil)
     if state.keywordAsk then
@@ -394,6 +435,11 @@ function DGSell.render()
         cecho(window, "<gray>Tick items to sell. Click a bag's [+] to see inside.<reset>\n")
     end
     if state.message ~= "" then cecho(window, "<gray>" .. P.plain(state.message) .. "<reset>\n") end
+    if state.sellThem and not state.run and not state.confirm then
+        cecho(window, string.format("<yellow>%d under 2 gold, not haggled:<reset> ", #state.sellThem))
+        link("<cyan>[Sell them]<reset>", function() DGSell.sellAtNormalPrice(state.sellThem) end, "Sell them at the shop's normal price")
+        cecho(window, "\n")
+    end
     cecho(window, "\n")
     if #state.items == 0 then
         cecho(window, "<gray>Reading your inventory...<reset>\n")
@@ -416,6 +462,10 @@ function DGSell.render()
                 link(string.format("<green>[Get %d]<reset>", bagGets), function() DGSell.askConfirm("get", item.name) end,
                     "Take the ticked items out of this bag (no selling)")
                 cecho(window, " ")
+            elseif item.isOpen and item.contents and not item.isLocked and not state.run and not state.confirm then
+                link("<cyan>[Get all]<reset>", function() DGSell.getAllFrom(index) end,
+                    "Take everything out of this bag (not your no-sell items)")
+                cecho(window, " ")
             end
         else
             cecho(window, "    ")
@@ -431,8 +481,9 @@ function DGSell.render()
                 or (#item.contents > 0 and string.format(" (bag: %d inside)", #item.contents) or " (bag: empty)")
         end
         -- [PSEUDO] A no-sell item shows only its weight and "(no sell)"; the reason is in "dgsell nosell"
+        local worth = isBag and not personal and not item.isSold and P.bagWorth(item) or nil
         local tag = personal and " (no sell)" or (((reason and (" (" .. P.plain(reason) .. ")")) or "") .. bagNote
-            .. P.offerTag(item.name))
+            .. (isBag and bagWorthTag(worth) or P.offerTag(item.name)))
         if isRowTickable then
             local candidates = P.keywordCandidates(item.name)
             local hint = candidates[1] and ("Tick / untick  (would send: " .. P.targetFor(index, candidates[1]) .. ")")
@@ -450,6 +501,15 @@ function DGSell.render()
             cecho(window, string.format("<gray>%s %s %s lbs%s<reset>%s", box, shownName, weight, tag, resultText))
         end
         cecho(window, "\n")
+        if worth then
+            cecho(window, "<gray>          " .. P.plain(bagWorthDetail(worth)) .. "<reset>")
+            if not worth.isExact and not state.run and not state.confirm and not state.bagAppraise then
+                cecho(window, "  ")
+                link("<cyan>[Appraise bag]<reset>", function() DGSell.appraiseBag(index) end,
+                    "Ask this shop what the bag and everything in it is worth (hidden)")
+            end
+            cecho(window, "\n")
+        end
         if isBag and item.isOpen then renderContents(window, index, item) end
     end
     -- [PSEUDO] A condensed row: copies of one item as "name xN", their total weight, one tick box for all of them
@@ -491,6 +551,8 @@ function DGSell.render()
             if P.isChildSellable(child) and not P.personalNoSell(child.name) then sellableNames[#sellableNames + 1] = child.name end
         end
     end
+    local haggles = P.haggleSummaryHere()
+    if haggles then cecho(window, "\n<gray>" .. P.plain(haggles) .. "<reset>") end
     local shopSilver, shopAppraised, shopMissing = P.offersTotal(sellableNames)
     if shopAppraised > 0 then
         cecho(window, string.format("\n<gray>Offers at this shop for everything sellable: <white>%s<gray> (%d appraised%s)<reset>",

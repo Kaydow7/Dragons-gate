@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE MudletPackage>
+<MudletPackage version="1.001">
+  <PackageInfo>
+    <packageName>DGWizChat</packageName>
+    <author>Kaydow7</author>
+    <version>@@version@@</version>
+    <title>DGWiz Chat</title>
+    <description>Type dgchat options to choose tabs, colors and sounds, or dgchat help for commands.</description>
+  </PackageInfo>
+  <TriggerPackage />
+  <TimerPackage />
+  <AliasPackage>
+    <AliasGroup isActive="yes" isFolder="yes">
+      <name>DGChat</name>
+      <script></script>
+      <command></command>
+      <packageName>DGWizChat</packageName>
+      <regex></regex>
+      <Alias isActive="yes" isFolder="no">
+        <name>dgchat</name>
+        <script>DGChat.command(matches[2])</script>
+        <command></command>
+        <packageName>DGWizChat</packageName>
+        <regex>^dgchat(?:\s+(.*))?$</regex>
+      </Alias>
+    </AliasGroup>
+  </AliasPackage>
+  <ActionPackage />
+  <ScriptPackage>
+    <ScriptGroup isActive="yes" isFolder="yes">
+      <name>DGChat</name>
+      <packageName>DGWizChat</packageName>
+      <script></script>
+      <eventHandlerList />
+      <Script isActive="yes" isFolder="no">
+        <name>DGChat Loader</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:DGChatLoader.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_channels</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_channels.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_outgoing</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_outgoing.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_history</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_history.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_storage</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_storage.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_sounds</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_sounds.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_parser</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_parser.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>chat_controller</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:chat_controller.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>color_styles</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:color_styles.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>color_preferences</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:color_preferences.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>travel_highlights</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:travel_highlights.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>output_colorizer</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:output_colorizer.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>DGChat Runtime</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:DGChatRuntime.lua@@</script>
+        <eventHandlerList />
+      </Script>
+      <Script isActive="yes" isFolder="no">
+        <name>DGChat Options</name>
+        <packageName>DGWizChat</packageName>
+        <script>@@src:DGChatOptions.lua@@</script>
+        <eventHandlerList />
+      </Script>
+    </ScriptGroup>
+  </ScriptPackage>
+  <KeyPackage />
+  <HelpPackage>
+    <helpURL></helpURL>
+  </HelpPackage>
+</MudletPackage>

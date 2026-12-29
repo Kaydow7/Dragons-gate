@@ -10,10 +10,16 @@ New to the game? The [Dragon’s Gate command manual](https://www.dragons-gate.c
 
 ## Available packages
 
+**Author** [Kaydow7](https://github.com/Kaydow7) · [Repository changelog](CHANGELOG.md) · [Third-party credits](#credits)
+
+DGateWizardPanel and DGWiz Chat work independently. Install both to dock the chat window alongside the status panel. For DGSell, use the 0.18.2 download for regular play. The 0.19.0 source is still in testing.
+
 | Package | What it does | Download |
 | --- | --- | --- |
 | [Discord Presence](Discord/README.md) | Preview and customize the activity on your Discord profile. | [v2.0.0 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/Discord/dist/discord-presence.mpackage) |
 | [DGSell](dgsell/README.md) | Select items in your inventory or bags to appraise, sell, or haggle in batches. | [v0.18.2 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/dgsell/dist/DGSell.mpackage) |
+| [DGateWizardPanel](DGateWizardPanel/README.md) | Bring back the 2001 Dragon’s Gate Wizard panel: status bars, compass, posture, roundtime, and gear icons. | [v1.13.1 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGateWizardPanel/dist/DGateWizardPanel.mpackage) |
+| [DGWiz Chat](DGWizChat/README.md) | Sort game chat into tabs in a Wizard-style window, with saved history, sounds, and an Arrivals window. | [v1.5.3 (.xml)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGWizChat/dist/DGWizChat.xml) |
 
 <details>
 <summary>Preview Discord Presence</summary>
@@ -26,9 +32,16 @@ New to the game? The [Dragon’s Gate command manual](https://www.dragons-gate.c
 
 ## Install your first package
 
-1. Download the `.mpackage` file from the table above.
+1. Download the package file from the table above. For the `.xml` file, right-click the link and choose **Save Link As**.
 2. Open your Dragon’s Gate profile in Mudlet. In **Package Manager**, choose **Install from file** and select the file you downloaded.
-3. Open the package you installed using its command below.
+3. Enter the command for your package in Mudlet.
+
+| Package | Start here | Check your setup |
+| --- | --- | --- |
+| DGSell | `dgsell` | `dgsell status` shows the current mode. |
+| DGateWizardPanel | `dgInterface options` | `dgInterface preview` shows sample values. Use `dgInterface refresh` to restore live data. |
+| DGWiz Chat | `dgchat options` | `dgchat help` lists the available commands. |
+| Discord Presence | `.discord` | `.discord status` shows the installed version and update source. |
 
 ### DGSell
 
@@ -62,6 +75,25 @@ You can preview a draft without sharing it. To publish your activity, enable Dis
 
 [Release notes](Discord/CHANGELOG.md) · [Update instructions](Discord/README.md#updates) · [All commands](Discord/README.md#commands-and-removal)
 
+### DGateWizardPanel
+
+Type `dgInterface help` for the commands, or `dgInterface options` to change the panel’s size, position, and colors. Use `dgInterface dryrun on` to print icon and compass commands instead of sending them.
+
+[Player guide](DGateWizardPanel/README.md) · [Release notes](DGateWizardPanel/CHANGELOG.md) · [Source code](DGateWizardPanel/src/)
+
+### DGWiz Chat
+
+Type `dgchat options` to choose tabs, sounds, and colors, or `dgchat help` for the commands. It works on its own or docked with DGateWizardPanel. Don’t run it alongside another chat capture package.
+
+[Player guide](DGWizChat/README.md) · [All commands](DGWizChat/cmdList.md) · [Release notes](DGWizChat/CHANGELOG.md) · [Source code](DGWizChat/src/)
+
+The panel and chat both update from local files. Save the download in its update folder inside your Mudlet profile, then run the matching command. A custom path you set earlier takes priority.
+
+| File in your profile | Update command |
+| --- | --- |
+| `DGateWizardPanel-update/DGateWizardPanel.mpackage` | `dgInterface update` |
+| `DGWizChat-update/DGWizChat.xml` | `dgchat update` |
+
 <!-- Add a section for public work in progress when a project is in active development. -->
 <!-- Bug reports and feature requests -->
 
@@ -79,8 +111,15 @@ Anyone can submit a pull request, from a small correction in a guide to a new to
 2. Test your changes. If you changed the interface, include a screenshot with sample data.
 3. [Open a pull request](https://github.com/Kaydow7/Dragons-gate/compare) and describe what changed and how you tested it.
 
+## Credits
+
+- **Dragons Gate HUD contributors** (git author: **wizzydizzy**) wrote [Dragons Gate Player HUD](https://github.com/wizzydizzy-ctrl/dragons-gate-player-hud), shared under the MIT License. DGWiz Chat uses its chat and text-color code, and DGateWizardPanel’s roundtime tracking is adapted from it.
+- **Ledbetter Associates** made the original Dragon’s Gate Wizard (© 2001), which both packages recreate. The panel uses its original art.
+
+Full notices: [DGWiz Chat](DGWizChat/THIRD-PARTY-NOTICES.md) · [DGateWizardPanel](DGateWizardPanel/THIRD-PARTY-NOTICES.md)
+
 ## License
 
-[MIT License](LICENSE) · Copyright © 2026 Kaydow7
+[MIT License](LICENSE) · Copyright © 2026 Kaydow7. The code and art listed under [Credits](#credits) keep their own copyright; the Wizard art in `DGateWizardPanel/images/` is not covered by the MIT License.
 
 This is an independent community project. It has no official affiliation with Dragon’s Gate or Mudlet.

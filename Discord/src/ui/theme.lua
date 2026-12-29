@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: theme.lua
 -- Purpose: Central styling for Discord Presence and its Help window.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Theme infrastructure is present; selection is deliberately disabled.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

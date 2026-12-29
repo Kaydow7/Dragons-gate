@@ -2,7 +2,7 @@
 -- Title: test_dgsell_0180.lua
 -- Purpose: Replay test for DGSell 0.18.0: the menu bar ([Settings] -> [Options] / [Lists and keywords], [Help],
 --          [Close]), the Lists and keywords page, and no-sell entries made of a keyword plus an optional full name.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_0180.lua tests/mudlet_mock.lua src/manifest.lua
 --        Agreed on the design canvas (2026-12-09). Item names from Kaydow7's log ("You remove the double-edged
 --        copper war blade from your open large leather backpack.").

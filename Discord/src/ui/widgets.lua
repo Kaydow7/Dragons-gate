@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: widgets.lua
 -- Purpose: Reflow Geyser controls in a scrollable, resizable UserWindow.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Reuse native editors so geometry changes preserve focus and selection.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

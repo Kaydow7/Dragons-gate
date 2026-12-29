@@ -2,7 +2,7 @@
 # ================================================================
 # Title: lua51_check.py
 # Purpose: Parse Lua 5.1 source for syntax errors and list global reads/writes.
-# Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+# Author: Kaydow7
 # Notes: Static check only; it does not run Lua. Usage: lua51_check.py <file.lua> [allowed-globals.txt]
 #        Exit codes: 0 parse OK and no unexpected globals, 1 otherwise.
 # ================================================================

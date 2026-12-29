@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: discordService.lua
 -- Purpose: Isolate the GMCP snapshot, Mudlet Discord API and invite action.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Only fields owned by the editor are changed. Mudlet owns the app ID and icons.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

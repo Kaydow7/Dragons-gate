@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: helpWindow.lua
 -- Purpose: Present contextual help in one or two readable columns.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Uses the editor's profile measurements and shared palette.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

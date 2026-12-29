@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: game/keywords.lua (DGSell)
 -- Purpose: DGSell's own keyword list: guessing (nouns only), learning, numbering, keywords.json.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 403-864.
 -- ================================================================
@@ -146,7 +146,7 @@ end
 
 --- keywords.json -> DGSell.state.keywords ({ items, nots, rules, learned }); the rules are applied on load too.
 function P.loadKeywords()
-    local book = { items = {}, nots = {}, rules = {}, learned = {}, weights = {} }
+    local book = { items = {}, nots = {}, rules = {}, learned = {}, weights = {}, info = {} }
     local data = P.readJson("keywords.json") or {}
     for name, record in pairs(type(data.items) == "table" and data.items or {}) do
         local key = P.keyName(name)
@@ -154,6 +154,14 @@ function P.loadKeywords()
         if type(record.turnedDown) == "table" then book.nots[key] = splitKeywords(table.concat(record.turnedDown, ",")) end
         if type(record.learned) == "table" then book.learned[key] = record.learned end
         if tonumber(record.weight) then book.weights[key] = tonumber(record.weight) end
+        -- [PSEUDO] Item book (0.19.0): kind, first/last seen, days seen, prices per shop
+        local info = {}
+        if type(record.kind) == "string" then info.kind = record.kind end
+        if type(record.firstSeen) == "string" then info.firstSeen = record.firstSeen end
+        if type(record.lastSeen) == "string" then info.lastSeen = record.lastSeen end
+        if tonumber(record.daysSeen) then info.daysSeen = tonumber(record.daysSeen) end
+        if type(record.prices) == "table" then info.prices = record.prices end
+        if next(info) then book.info[key] = info end
         if book.items[key] and #book.items[key] == 0 then book.items[key] = nil end
         if book.nots[key] and #book.nots[key] == 0 then book.nots[key] = nil end
     end
@@ -178,6 +186,11 @@ function P.saveKeywords()
         if book.items[key] then record(key).learned = sources end
     end
     for key, lbs in pairs(book.weights or {}) do record(key).weight = lbs end
+    for key, info in pairs(book.info or {}) do
+        local item = record(key)
+        item.kind, item.firstSeen, item.lastSeen = info.kind, info.firstSeen, info.lastSeen
+        item.daysSeen, item.prices = info.daysSeen, info.prices
+    end
     P.writeJson("keywords.json", { version = 1, items = items, rules = book.rules })
 end
 
@@ -263,6 +276,7 @@ end
 
 --- True when the game has turned this keyword down for this item.
 function P.isRejected(itemName, token)
+    if token == P.containerNoun(itemName) then return false end
     for _, keyword in ipairs(DGSell.state.keywords.nots[P.keyName(itemName)] or {}) do
         if keyword == token then return true end
     end
@@ -286,6 +300,12 @@ end
 function P.usableKeywords(itemName)
     local list = P.knownKeywords(itemName)
     if #list == 0 then list = { defaultKeyword(itemName) } end
+    local noun = P.containerNoun(itemName)
+    if noun then
+        local hasNoun = false
+        for _, keyword in ipairs(list) do if keyword == noun then hasNoun = true end end
+        if not hasNoun then table.insert(list, 1, noun) end
+    end
     local usable = {}
     for _, keyword in ipairs(list) do
         if keyword ~= "" and not P.isRejected(itemName, keyword) then usable[#usable + 1] = keyword end
@@ -308,6 +328,18 @@ end
 ---@param itemName string
 ---@return table candidates
 function P.keywordCandidates(itemName)
+    -- [PSEUDO] A container: its container word first, always (never turned down); then other words that worked
+    -- [PSEUDO] before or that you typed ("po" for pouch, "cof" for coffer)
+    local noun = P.containerNoun(itemName) and not P.notBagEntry(itemName) and P.containerNoun(itemName)
+    if noun then
+        local containerCandidates = { noun }
+        for _, keyword in ipairs(P.knownKeywords(itemName)) do
+            if keyword ~= noun and not P.isRejected(itemName, keyword) then
+                containerCandidates[#containerCandidates + 1] = keyword
+            end
+        end
+        return containerCandidates
+    end
     local candidates = {}
     local list = P.knownKeywords(itemName)
     local isKnown = #list > 0
@@ -319,6 +351,19 @@ function P.keywordCandidates(itemName)
         end
     end
     return candidates
+end
+
+--- A keyword list with the word you just typed tried first.
+---@param list table
+---@param word string|nil
+---@return table list
+function P.withWordFirst(list, word)
+    if not word or word == "" then return list end
+    local ordered = { word }
+    for _, keyword in ipairs(list) do
+        if keyword ~= word then ordered[#ordered + 1] = keyword end
+    end
+    return ordered
 end
 
 --- True when the keyword is known to work for this item (in keywords.txt or a rule).
@@ -396,6 +441,8 @@ end
 function P.rejectKeyword(itemName, token)
     local book, key = DGSell.state.keywords, P.keyName(itemName)
     if P.isCoinName(key) then return end
+    -- [PSEUDO] A container's own word is never turned down: a miss means the number was off, not the word
+    if token == P.containerNoun(itemName) then return end
     -- [PSEUDO] A shortened form of a keyword the game took can't be refused ("dag" when "dagger" worked)
     for _, keyword in ipairs(book.items[key] or {}) do
         if keyword ~= token and string.sub(keyword, 1, #token) == token then

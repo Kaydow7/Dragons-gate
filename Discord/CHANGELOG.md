@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 | Author credit
+
+The editor, installer and package metadata now credit Kaydow7. The download checksum was refreshed. Commands and version 2.0.0 are unchanged.
+
 ## 2.0.0
 
 Version-only update to test the GitHub upgrade from 1.3.0. Features, settings and commands are unchanged.

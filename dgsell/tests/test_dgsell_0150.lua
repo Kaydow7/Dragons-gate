@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: test_dgsell_0150.lua
 -- Purpose: Replay test for DGSell 0.15.0: no-sell items on top, [Unlock] at a shop, the options screen.
--- Author: Claude (for Kaydow7), Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Usage: texlua tests/test_dgsell_0150.lua tests/mudlet_mock.lua src/manifest.lua
 --        Locksmith line from Kaydow7's log (2026-12-07), command "shop unlock <container>" (his words).
 -- ================================================================
@@ -93,17 +93,13 @@ check("the box is marked locked", box.isLocked == true)
 draw()
 local _, unlockButton = firstAt("[Unlock]")
 check("[Unlock] shown under the box", unlockButton ~= nil and unlockButton.action ~= nil)
-unlockButton.action()
-check("asks first", DGSell.state.unlockAsk and DGSell.state.unlockAsk.name == box.name)
-draw()
-check("the question names the cost", firstAt("locksmith charges silver") ~= nil)
 local sentBefore = #Mock.sent
-DGSell.unlock()
+unlockButton.action()
+check("no question first", DGSell.state.unlockAsk == false)
 check("dry run sends nothing", #Mock.sent == sentBefore and DGSell.state.message:find("would send 'shop unlock box'", 1, true) ~= nil,
   DGSell.state.message)
 DGSell.handleCommand("live on")
 DGSell.askUnlock(boxIndex)
-DGSell.unlock()
 check("live: sends 'shop unlock box'", lastSent() == "shop unlock box", lastSent())
 Mock.lines("You step forward and speak with the proprietor...")
 Mock.lines("The locksmith accepts your 3sp, pulls out a set of expensive looking locksmithing tools and unlocks the closed blood-stained gold box with a small 'click' sound.  The item is then returned to you.")
@@ -121,7 +117,6 @@ print("-- the locksmith never answers")
 box.isLocked = true
 DGSell.handleCommand("live on")
 DGSell.askUnlock(boxIndex)
-DGSell.unlock()
 Mock.advance(20)
 check("gives up with a note", DGSell.state.unlock == false and tostring(box.note2):find("only works at a shop", 1, true) ~= nil, box.note2)
 DGSell.handleCommand("live off")
@@ -174,7 +169,8 @@ Mock.lines("You pick up a dead grey mouse.")
 local keywordHandle = io.open(Mock.home .. "/DGSell-data/keywords.json")
 local keywordText = keywordHandle and keywordHandle:read("*a") or ""
 if keywordHandle then keywordHandle:close() end
-check("learning from your gets is off now", not keywordText:find("dead grey mouse", 1, true))
+-- [PSEUDO] 0.19.0: the item book still notes the mouse; what's off is learning a keyword for it
+check("learning from your gets is off now", (Mock.keywordRecord("dead grey mouse") or {}).keywords == nil, keywordText)
 
 print("-- live mode from the options switches at once, after Yes")
 DGSell.handleCommand("options")

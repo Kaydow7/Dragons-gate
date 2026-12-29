@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: manifest.lua
 -- Purpose: Declare the embedded modules in dependency order.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: The release builder reads this list.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

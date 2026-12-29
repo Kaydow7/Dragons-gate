@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: actions/looks.lua (DGSell)
 -- Purpose: Looking inside bags, and learning keywords from your own gets.
--- Author: Kaydow7, with Claude, Dragon's Gate Mudlet project
+-- Author: Kaydow7
 -- Notes: Lua 5.1 (Mudlet). Loaded in the order of src/manifest.lua; shared helpers live in P (DGSell._p).
 --        Moved here unchanged from DGSell.lua 0.18.2, lines 1552-1915.
 -- ================================================================
@@ -59,6 +59,9 @@ local function setContents(item, children)
         end
     end
     item.contents = children
+    local names = {}
+    for _, child in ipairs(children) do names[#names + 1] = child.name end
+    P.noteItemsSeen(names)
 end
 
 --- Forget a bag's saved list so the next [+] looks again.
@@ -76,7 +79,8 @@ local pendingGetLimit, pendingGetSeconds = 10, 15
 --- so the game's reply can teach which word the item answers to. "get all" and multi-word targets are skipped.
 ---@param command string What Mudlet sent to the game.
 function P.noteOwnGet(command)
-    if DGSell.state.run or not DGSell.state.isLearnGets then return end
+    -- [PSEUDO] A coins or strip job learns from its own gets (source "strip"), not as your get
+    if DGSell.state.run or DGSell.state.containerJob or not DGSell.state.isLearnGets then return end
     local text = string.lower(P.trim(command))
     local target, container = string.match(text, "^get%s+(.-)%s+from%s+(.+)$")
     target = target or string.match(text, "^get%s+(.+)$")
@@ -184,6 +188,17 @@ local function endLook(note)
     if index and note then DGSell.state.items[index].note2 = note end
     if not index and note then DGSell.state.message = look.name .. ": " .. note end
     DGSell.render()
+    -- [PSEUDO] Open all / a picked-up bag: carry on with the next bag (does nothing during a run)
+    if not DGSell.state.preparing then
+        -- [PSEUDO] Looked in at a shop: appraise the bag (hidden) before going on
+        -- [PSEUDO] Not after a look for Get all, coins or an unlock: you're taking things out, not pricing the bag
+        local isForPricing = not (look.isNoAppraise or DGSell.state.getAllAfterLook or DGSell.state.containerJob)
+        if not note and isForPricing and P.queueBagAppraise(look.name, look.target) then
+            P.startBagAppraiseSoon()
+        else
+            P.afterLook()
+        end
+    end
     -- [PSEUDO] This look was for selling a bag: go back to starting the run (it looks at the next bag, or starts)
     local preparing = DGSell.state.preparing
     if preparing then
@@ -226,8 +241,8 @@ P.sendLook = function(look)
         if look.timerId then killTimer(look.timerId); look.timerId = false end
         local lookName = look.name
         return P.askForKeyword(lookName, "looking inside it",
-            function()
-                look.candidates, look.attempt, look.tries = P.keywordCandidates(lookName), 1, 0
+            function(word)
+                look.candidates, look.attempt, look.tries = P.withWordFirst(P.keywordCandidates(lookName), word), 1, 0
                 look.isPlainCheck, look.hadNumberedMiss = false, false
                 P.sendLook(look)
             end,

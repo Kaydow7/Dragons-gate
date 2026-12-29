@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: editor.lua
 -- Purpose: Exercise the built installer with Mudlet's Geyser classes offline.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: Run from the project directory with LuaJIT. No network or profile I/O.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

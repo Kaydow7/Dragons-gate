@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: github.lua
 -- Purpose: Download the public release metadata and, on request, its installer.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: No credentials, game information or profile data are sent.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

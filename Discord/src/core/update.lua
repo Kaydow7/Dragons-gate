@@ -1,7 +1,7 @@
 -- ================================================================
 -- Title: update.lua
 -- Purpose: Check GitHub or a local release pair and replace this package on request.
--- Author: Kc and project contributors
+-- Author: Kaydow7
 -- Notes: The recovery installer uses local files only.
 -- ================================================================
 -- [PSEUDO] BEGIN PROGRAM

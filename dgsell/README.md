@@ -4,7 +4,11 @@
 
 Install the package in Mudlet’s **Package Manager**, then enter `dgsell` to open the window. Check `dgsell status` before selling. Every session begins in **dry-run**. Use `dgsell stop` to cancel a run.
 
-Version 0.18.2. Every version's changes: [Changelog before live.md](Changelog%20before%20live.md). **Standalone:** DGSell starts with an empty keyword list, guesses, checks and learns on its own. It never reads getDB. Out of the box, the only exclusion is `backpack`. It contains no Merlin content. Every game line it recognises comes from Kaydow7's own logs.
+**Author** Kaydow7 · **Download** 0.18.2 · [Changelog](Changelog%20before%20live.md)
+
+The source in `src/` is 0.19.0 and is still in testing. Use the download above for regular play.
+
+**Standalone:** DGSell starts with an empty keyword list, guesses, checks and learns on its own. It never reads getDB. Out of the box, the only exclusion is `backpack`. It contains no Merlin content. Every game line it recognises comes from Kaydow7's own logs.
 
 ## What it does
 
@@ -205,7 +209,7 @@ docs/           howToUpdate.md (how dgsell update works)
 
 Nothing is packaged while you work: the dev loader reads `src/` directly. A package only exists after `python3 tools/build.py --release`.
 
-The v0.18.2 download contains a single Lua script. The source in `src/` is split into modules, so rebuilding it produces a different package layout. Both layouts use the same commands. Run `LUA=lua bash tests/run.sh` from the `dgsell/` folder with Lua 5.3 or newer to test the source offline.
+The download is v0.18.2. The source in `src/` is 0.19.0, which is still being tested and adds commands this guide doesn't cover yet; see [Changelog before live.md](Changelog%20before%20live.md). Run `LUA=lua bash tests/run.sh` from the `dgsell/` folder with Lua 5.3 or newer to test the source offline.
 
 ## Install / upgrade
 
