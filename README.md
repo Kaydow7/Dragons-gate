@@ -20,6 +20,7 @@ DGateWizardPanel and DGWiz Chat work independently. Install both to dock the cha
 | [DGSell](dgsell/README.md) | Select items in your inventory or bags to appraise, sell, or haggle in batches. | [v0.18.2 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/dgsell/dist/DGSell.mpackage) |
 | [DGateWizardPanel](DGateWizardPanel/README.md) | Bring back the 2001 Dragon’s Gate Wizard panel: status bars, compass, posture, roundtime, and gear icons. | [v1.13.1 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGateWizardPanel/dist/DGateWizardPanel.mpackage) |
 | [DGWiz Chat](DGWizChat/README.md) | Sort game chat into tabs in a Wizard-style window, with saved history, sounds, and an Arrivals window. | [v1.5.3 (.xml)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGWizChat/dist/DGWizChat.xml) |
+| [Pathfinder](pathfinder/README.md) | Preview routes and walk to saved rooms using your Mudlet map. | [v0.1.1 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/pathfinder/dist/Pathfinder.mpackage) |
 
 <details>
 <summary>Preview Discord Presence</summary>
@@ -42,6 +43,7 @@ DGateWizardPanel and DGWiz Chat work independently. Install both to dock the cha
 | DGateWizardPanel | `dgInterface options` | `dgInterface preview` shows sample values. Use `dgInterface refresh` to restore live data. |
 | DGWiz Chat | `dgchat options` | `dgchat help` lists the available commands. |
 | Discord Presence | `.discord` | `.discord status` shows the installed version and update source. |
+| Pathfinder | `/walk gui` | `/walk here` shows your current room. |
 
 ### DGSell
 
@@ -94,7 +96,14 @@ The panel and chat both update from local files. Save the download in its update
 | `DGateWizardPanel-update/DGateWizardPanel.mpackage` | `dgInterface update` |
 | `DGWizChat-update/DGWizChat.xml` | `dgchat update` |
 
-<!-- Add a section for public work in progress when a project is in active development. -->
+### Pathfinder
+
+Pathfinder needs a connected Mudlet map and GMCP room updates. Type `look`, then `/walk here` to confirm your location. Save a shortcut with `/walk mark home`. After moving away, use `/walk home` to preview the route.
+
+Each profile load starts in **dry-run**. Use `/walk live on` to enable movement, `/walk stop` to cancel a walk and `/walk live off` to return to previews. Only one package should handle `/walk`.
+
+[Player guide](pathfinder/README.md) · [Release notes](pathfinder/CHANGELOG.md) · [Source code](pathfinder/src/)
+
 <!-- Bug reports and feature requests -->
 
 ## For developers

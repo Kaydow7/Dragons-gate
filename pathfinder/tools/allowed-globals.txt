@@ -1,0 +1,11 @@
+# Lua 5.1 standard library
+type tonumber tostring pairs ipairs next pcall error assert select unpack setmetatable getmetatable rawget rawset table string math os io
+# Pathfinder's namespace
+Pathfinder
+# Mudlet API used by Pathfinder
+cecho echo cechoLink clearWindow getMudletHomeDir tempTimer killTimer registerAnonymousEventHandler killAnonymousEventHandler
+tempRegexTrigger killTrigger send printCmdLine getCmdLine calcFontSize setFont setFontSize setBackgroundColor
+roomExists getRoomName getRoomArea getRoomAreaName searchRoom getPath speedWalkDir speedWalkPath
+Geyser color_table lfs yajl gmcp matches line
+# Read only, to avoid walking while DGMapper walks
+DGMapper

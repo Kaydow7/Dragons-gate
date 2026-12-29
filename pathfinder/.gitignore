@@ -1,0 +1,4 @@
+# Archive builds and profile-specific files stay local.
+/dist/releases/
+/Pathfinder-data/
+/Pathfinder-update/
