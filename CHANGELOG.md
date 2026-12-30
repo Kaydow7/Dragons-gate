@@ -9,6 +9,7 @@
 - [DGateWizardPanel 1.13.1](DGateWizardPanel/CHANGELOG.md) shows your status, compass, equipment and roundtime in a dockable panel. Use `dgInterface preview` to try the layout with sample values.
 - [DGWiz Chat 1.5.3](DGWizChat/CHANGELOG.md) groups messages into tabs and keeps history per character. Use `dgchat options` to choose tabs, colors and sounds.
 - [Pathfinder 0.1.1](pathfinder/CHANGELOG.md) previews routes on your Mudlet map and saves room shortcuts. Open `/walk gui` to manage shortcuts and walking settings. Live movement is off each time the profile loads.
+- [Reroller 1.2.2](Reroller/CHANGELOG.md) lets you set minimum ratings for all 11 character stats. Open `/rr` at the stat roll screen and use `/rr stop` to cancel.
 
 ### Existing downloads
 

@@ -21,6 +21,7 @@ DGateWizardPanel and DGWiz Chat work independently. Install both to dock the cha
 | [DGateWizardPanel](DGateWizardPanel/README.md) | Bring back the 2001 Dragon’s Gate Wizard panel: status bars, compass, posture, roundtime, and gear icons. | [v1.13.1 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGateWizardPanel/dist/DGateWizardPanel.mpackage) |
 | [DGWiz Chat](DGWizChat/README.md) | Sort game chat into tabs in a Wizard-style window, with saved history, sounds, and an Arrivals window. | [v1.5.3 (.xml)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/DGWizChat/dist/DGWizChat.xml) |
 | [Pathfinder](pathfinder/README.md) | Preview routes and walk to saved rooms using your Mudlet map. | [v0.1.1 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/pathfinder/dist/Pathfinder.mpackage) |
+| [Reroller](Reroller/README.md) | Reroll character stats until all 11 ratings meet your minimums. | [v1.2.2 (.mpackage)](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/Reroller/dist/Reroller.mpackage) |
 
 <details>
 <summary>Preview Discord Presence</summary>
@@ -44,6 +45,7 @@ DGateWizardPanel and DGWiz Chat work independently. Install both to dock the cha
 | DGWiz Chat | `dgchat options` | `dgchat help` lists the available commands. |
 | Discord Presence | `.discord` | `.discord status` shows the installed version and update source. |
 | Pathfinder | `/walk gui` | `/walk here` shows your current room. |
+| Reroller | `/rr` | `/rr version` shows the installed version. |
 
 ### DGSell
 
@@ -103,6 +105,12 @@ Pathfinder needs a connected Mudlet map and GMCP room updates. Type `look`, then
 Each profile load starts in **dry-run**. Use `/walk live on` to enable movement, `/walk stop` to cancel a walk and `/walk live off` to return to previews. Only one package should handle `/walk`.
 
 [Player guide](pathfinder/README.md) · [Release notes](pathfinder/CHANGELOG.md) · [Source code](pathfinder/src/)
+
+### Reroller
+
+At the character creation stat screen, type `/rr` and choose a minimum from 1 to 9 for each stat. Select **Start rerolling** to begin. Each new roll replaces the previous one. Reroller stops when all 11 minimums are met on the same roll. Use `/rr stop` to cancel at any time.
+
+[Player guide](Reroller/README.md) · [Release notes](Reroller/CHANGELOG.md) · [Source code](Reroller/src/)
 
 <!-- Bug reports and feature requests -->
 
