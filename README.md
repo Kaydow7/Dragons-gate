@@ -108,9 +108,16 @@ Each profile load starts in **dry-run**. Use `/walk live on` to enable movement,
 
 ### Reroller
 
-At the character creation stat screen, type `/rr` and choose a minimum from 1 to 9 for each stat. Select **Start rerolling** to begin. Each new roll replaces the previous one. Reroller stops when all 11 minimums are met on the same roll. Use `/rr stop` to cancel at any time.
+Reroller works on its own in Mudlet 4.10 or newer. Disable any older reroll helper before you begin.
 
-[Player guide](Reroller/README.md) · [Release notes](Reroller/CHANGELOG.md) · [Source code](Reroller/src/)
+1. At the character creation stat screen, type `/rr` and set a minimum from 1 to 9 for each of the 11 stats.
+2. Select **Start rerolling**. Each new roll replaces the previous one. Reroller stops when all 11 ratings meet your minimums on the same roll.
+3. Review the matching roll. To stop early, select **Stop rerolling** or type `/rr stop`.
+
+For a manual update, stop the run and install the [latest Reroller.mpackage](https://raw.githubusercontent.com/Kaydow7/Dragons-gate/main/Reroller/dist/Reroller.mpackage) through Mudlet’s Package Manager. If you keep a [local copy of the release files](Reroller/README.md#local-updates), use `/rr update check` to check it and `/rr update` to install a newer version while idle. Both commands read files on your computer.
+
+[Player guide](Reroller/README.md) · [Rating guide](Reroller/README.md#roll-stats) · [Release notes](Reroller/CHANGELOG.md) · [Source code](Reroller/src/)
+
 
 <!-- Bug reports and feature requests -->
 
